@@ -31,7 +31,7 @@ export default function EventScreen() {
         <Line icon="pin" title={e.place} note={e.spot ?? undefined} />
         {e.rules ? <Line icon="shield" title={e.rules} /> : null}
         {e.free ? <Line icon="star" title="Free" /> : null}
-        <Line icon="check" title={e.posted_by ? `Posted by ${e.posted_by}` : 'Posted by a student'} note="Checked by our team" />
+        <Line icon="check" title={e.posted_by ? `Posted by ${e.posted_by}` : 'Checked by our team'} note={e.posted_by ? 'Checked by our team' : undefined} />
         {/^https:\/\//.test(e.link ?? '') && <Line icon="link" title="More about it" note={e.link!.replace('https://', '').split('/')[0]} onPress={() => void Linking.openURL(e.link!)} />}
       </Lines>
     </Page>
