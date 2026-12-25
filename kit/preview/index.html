@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hello Tiger motion preview</title>
+<meta name="claude:search" content="A playable phone preview of the Hello Tiger app. It plays a guided tour of the animations by itself, and you can stop it and tap through every screen, from sign up and matches to chat, games, calendar and admin. Dark gold look with a phone in the middle and a list of screens. Also called an app prototype or clickable demo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--night:#14110a;--card:#1f190f;--up:#2a2114;--line:#453619;--cream:#fff3d6;--sand:#cdb98e;--gold:#ffc233;--dark:#241a05}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--night);color:var(--cream);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#app{height:100dvh;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+#stage{position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(60% 50% at 50% 45%,#3a2a0e,transparent)}
+#stage.wide{overflow:auto;place-items:start}
+#fit{position:relative;flex:none}
+#phone{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;border-radius:44px;overflow:hidden;background:var(--night);box-shadow:0 0 0 3px #6b5426,0 30px 80px #0009}
+#phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--night)}
+#rip{position:absolute;inset:0;z-index:9;pointer-events:none;overflow:hidden;visibility:hidden}
+#rip i{position:absolute;left:-60%;width:220%;height:17.2%;transform:scaleX(0)}
+#rip div{position:absolute;inset:-22% -30%;transform:rotate(-18deg)}
+#rip img{position:absolute;left:105px;top:322px;width:180px;height:180px;opacity:0;padding:26px;border-radius:50%;background:#14110a;border:6px solid #fff3d6}
+#kind{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:22px;background:var(--night);margin-bottom:8px}
+#kind button{padding:0 2px;height:44px;border-radius:18px;font-size:14px;font-weight:700;color:var(--sand)}
+#kind button[aria-pressed=true]{background:var(--up);color:var(--gold)}
+#bar{background:var(--card);border-top:2px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+#say{display:flex;gap:10px;align-items:baseline;min-height:40px}
+#say b{font:400 20px/1.1 Anton,Impact,sans-serif;flex:none;max-width:45%}
+#say span{font-size:14px;line-height:1.35;color:var(--sand)}
+#line{height:4px;border-radius:2px;background:var(--line);margin:4px 0 10px;overflow:hidden}
+#line i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
+.row{display:flex;gap:8px}
+.row button{height:48px;border-radius:24px;background:var(--up);border:2px solid var(--line);font-weight:700;font-size:15px;flex:1;display:flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.row button.main{background:var(--gold);border-color:var(--gold);color:var(--dark);flex:1.5}
+.row button.sq{flex:0 0 48px}
+.row button:disabled{opacity:.4;cursor:default}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#list{position:fixed;inset:0;z-index:5;background:var(--night);overflow-y:auto;padding:14px 16px 40px;visibility:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.2,.9,.25,1),visibility 0s .38s}
+#list.on{visibility:visible;transform:none;transition:transform .38s cubic-bezier(.2,.9,.25,1)}
+#list header{position:sticky;top:-14px;background:var(--night);display:flex;align-items:center;justify-content:space-between;padding:12px 0;z-index:1}
+h1{font:400 30px/1.05 Anton,Impact,sans-serif;margin:0}
+#list header button{width:48px;height:48px;border-radius:24px;background:var(--up);display:grid;place-items:center}
+h2{font-size:15px;font-weight:700;color:var(--gold);margin:22px 0 8px}
+ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+li button,li a{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;background:var(--card);border:2px solid var(--line);text-align:left;font-weight:600;font-size:14px;line-height:1.25;display:flex;align-items:center;color:var(--cream);text-decoration:none}
+li button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+@media(min-width:900px){#app{grid-template:minmax(0,1fr) auto/minmax(0,1fr) 420px}#stage{grid-row:1/3}#bar{grid-column:2;border:0;border-left:2px solid var(--line);padding:16px 20px 20px}#list{position:static;grid-column:2;grid-row:1;visibility:visible;transform:none;border-left:2px solid var(--line);padding:14px 20px 24px;transition:none}#list header button,#open{display:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<main id="stage"><div id="fit"><div id="phone"><div id="rip" aria-hidden="true"><div></div><img src="mark.svg" alt=""></div></div></div></main>
+<nav id="list" aria-label="All screens"><header><h1>Hello Tiger, every screen</h1><button id="shut" aria-label="Close the list"><svg class="i" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></svg></button></header><div id="all"></div></nav>
+<section id="bar" aria-label="Preview controls">
+<div id="say" aria-live="polite"><b></b><span></span></div>
+<div id="line"><i></i></div>
+<div id="kind" role="group" aria-label="What to play"><button data-k="0" aria-pressed="true">Page changes</button><button data-k="1" aria-pressed="false">Everything</button><button data-k="2" aria-pressed="false">Empty</button></div>
+<div class="row">
+<button class="sq" id="back" aria-label="Go back"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="sq" id="again" aria-label="Play this screen again"><svg class="i" viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 13"/></svg></button>
+<button class="main" id="play"></button>
+<button id="open">Screens</button>
+</div>
+</section>
+</div>
+<script src="list.js"></script>
+<script>
+{
+const $=(i)=>document.getElementById(i),ALL=window.SCREENS.flatMap((s)=>s[1]),INFO=Object.fromEntries(ALL.map((s)=>[s[0],s]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// The tour: screen, what to watch, seconds, then [when, action, ...]
+// A sixth item is how it leaves: the link to tap, or [screen, page change]
+const PAGES=[
+['AppWelcome','Your button grows into the next page',2.2,[],'AppSignup'],
+['AppSignup','The next step slides over the last one',1.9,[],'AppCode'],
+['AppCode','Last digit in, and it opens up',4.4,[],['AppDone','circle']],
+['AppDone','Then straight to the countdown',2.2,[],'AppHome'],
+['AppHome','Small jobs come up as a sheet',2.6,[],'AppCrush'],
+['AppCrush','And drop away again',2.2,[],['AppHome','back']],
+['AppHome','Match day: tiger stripes tear across',2,[],'AppReveal'],
+['AppReveal','The card opens into the person',2.7,[],'AppUnblur'],
+['AppUnblur','You both say yes, and a heart opens',2.3,[],'AppMutual'],
+['AppMutual','Say hello, and the button becomes the chat',2.6,[],'AppChat'],
+['AppChat','Back shrinks it to where it came from',2.6,[],['AppMutual','back']],
+['AppMutual','Tabs: the page moves, the bar stays',1.2,[],['AppChats','push']],
+['AppChats','Tabs: the page moves, the bar stays',1.8,[],'AppDates'],
+['AppDates','Tabs again, one more to the right',1.7,[],'AppProfile'],
+['AppProfile','And back the other way',1.7,[],'AppDates'],
+['AppDates','Games burst out from your finger',1.8,[],'AppWheel'],
+['AppWheel','You both add ideas, then spin',9.5,[[.9,'type','[aria-label="Your date idea"]','Snow fort'],[2.1,'tap','=Add'],[4.5,'tap','[aria-label="Spin the wheel"]']],['AppDates','back']]];
+const FULL=[
+['AppWelcome','The first thing they see',2.6,[]],
+['AppCode','Each digit pops in, then the button lights up',4.8,[]],
+['AppQuiz','Tap an answer and the card moves on',4.2,[[1.2,'tap','=Tunnels'],[2.8,'tap','=Next question']]],
+['AppDone','Sign up is finished',2.8,[]],
+['AppHome','The countdown rolls like an old clock',3.6,[]],
+['AppReveal','Swipe a card and the name unscrambles',5.6,[[1.5,'cards'],[3.3,'cards']]],
+['AppUnblur','Read a prompt and the photo gets clearer',6,[[1,'tap','=Green flag'],[2.3,'tap','=Our first date'],[3.6,'tap','=My 2 AM']]],
+['AppMutual','When you both say yes',3.4,[]],
+['AppAlerts','Alerts sit in a stack, then fan out',4.4,[[1.8,'tap','=See all']]],
+['AppChats','Swipe a chat for its options',4,[[1.3,'swipe','You said yes',-150]]],
+['AppChat','Bubbles grow, typing dots hop, hearts pop',19,[[1.3,'tap','=Deal. 7 PM?'],[6.3,'tap','[aria-pressed=false]'],[8,'tap','=So, Friday?'],[13,'tap','=I’m in'],[15.4,'tap','=GIF'],[16.8,'tap','section [aria-label="Send Heart eyes"]']]],
+['AppThisThat','Pick one, then see theirs',4,[[1.2,'tap','=Hot chocolate']]],
+['AppWheel','Add your ideas, then spin',9,[[.9,'type','[aria-label="Your date idea"]','Snow fort'],[2.1,'tap','=Add'],[4.5,'tap','[aria-label="Spin the wheel"]']]],
+['AppFlags','Green flag or red flag',4,[[1.2,'tap','=Green']]],
+['AppDraw','Draw badly together',4.4,[[.9,'draw']]],
+['AppHalf','Meet up, type the code, and the photo joins',7,[[1.6,'tap','=We’re together'],[3,'type','input','7305']]],
+['AppRope','Your rope game, with an endless record board',4,[[1.8,'tap','[role=switch]']]],
+['AppHotTake','Slide, then lock it in',4.8,[[1,'slide','input[type=range]',88],[2.4,'tap','=Lock it in']]],
+['AppShareCal','Choose what one person can see',4.4,[[1.2,'tap','=Everything'],[2.8,'tap','=Free times']]],
+['AppTogether','Your free times meet, tap one to plan',4.2,[[1.8,'tap','[aria-label="Saturday 7 PM, both free"]']]],
+['AppMusic','Share a song',3.6,[[1.4,'tap','[aria-label="Play Killam, 4th floor"]']]],
+['AppEditProfile','Drag prompts into a new order',4,[[1.2,'move','[aria-label^="Move Green"]',110]]],
+['AppTheme','The new colour spreads from your finger',4,[[1,'tap','button[aria-pressed=false]',.8,.5]]]];
+const QUIET=window.SCREENS.filter((x)=>x[0]==='When it’s empty'||x[0]==='When things go wrong').flatMap((x)=>x[1]).map(([f,t])=>[f,'What people see when this page has nothing to show',3,[]]);
+const icon={play:'<svg class="i" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5l11 7-11 7z"/></svg>Play',stop:'<svg class="i" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause'};
+let TOUR=PAGES,leaving=false,from=null;
+let now=null,cur=null,next=null,past=[],on=false,step=-1,timers=[],anim=null,size=[390,844];
+const later=(f,s)=>timers.push(setTimeout(f,s*1000)),clear=()=>{timers.forEach(clearTimeout);timers=[];anim?.cancel();anim=null};
+const say=(a,b)=>{const s=$('say').children;s[0].textContent=a;s[1].textContent=b};
+const fit=()=>{const st=$('stage'),[w,h]=size,pad=w>400?0:12;let k=Math.min((st.clientWidth-pad*2)/w,(st.clientHeight-pad*2)/h);const wide=w>400&&k<.55;if(wide)k=Math.max(k,Math.min(.8,st.clientHeight/h));st.classList.toggle('wide',wide);const p=$('phone').style;p.width=w+'px';p.height=h+'px';p.transform=`scale(${k})`;p.borderRadius=w>400?'0':'44px';$('fit').style.width=w*k+'px';$('fit').style.height=h*k+'px'};
+new ResizeObserver(fit).observe($('stage'));
+// ---- page changes ----
+const TABS=['AppHome','AppReveal','AppChats','AppDates','AppProfile'],has=(l,f)=>l.split(' ').includes('App'+f);
+const kindOf=(a,b,d)=>{const f=b.slice(3);if(b==='AppReveal')return a==='AppUnblur'?'push':'rip';if(b==='AppMutual')return 'heart';if(TABS.includes(a)&&TABS.includes(b))return 'tab';
+ if(has('Crush Why CallAsk Report AddEvent Plan Checkin Selfie ConnectCal ShareCal Logout Delete CodeHelp Forgot Notify'.split(' ').map((x)=>'App'+x).join(' '),f))return 'sheet';
+ if(d?.r&&has('Unblur Event Idea Alerts ProfileView EditProfile Chat Together'.split(' ').map((x)=>'App'+x).join(' '),f))return 'open';
+ if(d?.r&&(a==='AppGames'||a==='AppGamesAll'||a==='AppWelcome'||has('AppWheel AppCallIn AppHome AppGameEnd',f)))return 'circle';return 'push'};
+const EASE='cubic-bezier(.2,.85,.25,1)',ms=(t)=>new Promise((r)=>setTimeout(r,t));
+const go=(el,fr,ms2,o={})=>el.animate(fr,{duration:ms2,easing:EASE,fill:'both',...o});
+const HEART=(()=>{const p=[];for(let i=0;i<48;i++){const t=i/48*Math.PI*2;p.push([16*Math.sin(t)**3,-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))])}return(s)=>'polygon('+p.map(([x,y])=>`${(195+x*s).toFixed(1)}px ${(380+y*s).toFixed(1)}px`).join(',')+')'})();
+const box=([t,r,b,l],q)=>`inset(${t}px ${390-r}px ${844-b}px ${l}px round ${q}px)`,FULLBOX='inset(0px 0px 0px 0px round 0px)';
+const DIM={transform:'scale(.93)',filter:'brightness(.45)'},FLAT={transform:'none',filter:'brightness(1)'};
+// Each one gets the old page, the new page, where you tapped, and the direction. n is on top unless it says so
+const MOVE={
+ push(o,n,d,back){if(back){o.style.zIndex=3;go(n,[{transform:'translateX(-28%)',filter:'brightness(.5)'},FLAT],400);return go(o,[{transform:'none'},{transform:'translateX(100%)'}],400).finished}
+  go(o,[FLAT,{transform:'translateX(-28%)',filter:'brightness(.5)'}],420);return go(n,[{transform:'translateX(100%)'},{transform:'none'}],420).finished},
+ sheet(o,n,d,back){if(back){o.style.zIndex=3;go(n,[DIM,FLAT],400);return go(o,[{transform:'none'},{transform:'translateY(100%)'}],360,{easing:'cubic-bezier(.5,0,.8,.4)'}).finished}
+  go(o,[FLAT,DIM],480);return go(n,[{transform:'translateY(100%)',borderRadius:'36px'},{transform:'none',borderRadius:'0px'}],520,{easing:'cubic-bezier(.2,1,.3,1)'}).finished},
+ open(o,n,d,back){const r=d.r;if(back){o.style.zIndex=3;go(n,[{transform:'scale(.95)',filter:'brightness(.5)'},FLAT],420);go(o,[{opacity:1},{opacity:1,offset:.7},{opacity:0}],420);return go(o,[{clipPath:FULLBOX},{clipPath:box(r,26)}],420).finished}
+  go(o,[FLAT,{transform:'scale(.95)',filter:'brightness(.4)'}],520);go(n,[{opacity:0},{opacity:1}],140);return go(n,[{clipPath:box(r,26),transform:`translateY(${Math.round((r[0]+r[2]-844)/14)}px)`},{clipPath:FULLBOX,transform:'none'}],560,{easing:'cubic-bezier(.3,.9,.2,1)'}).finished},
+ circle(o,n,d,back){const at=`at ${d.x??195}px ${d.y??420}px`;if(back){o.style.zIndex=3;return go(o,[{clipPath:`circle(940px ${at})`},{clipPath:`circle(0px ${at})`}],460,{easing:'cubic-bezier(.5,0,.3,1)'}).finished}
+  go(o,[FLAT,{transform:'scale(1.06)',filter:'brightness(.6)'}],600);return go(n,[{clipPath:`circle(0px ${at})`},{clipPath:`circle(940px ${at})`}],620,{easing:'cubic-bezier(.55,0,.2,1)'}).finished},
+ heart(o,n){go(o,[FLAT,{transform:'scale(1.1)',filter:'brightness(.5)'}],900);return go(n,[{clipPath:HEART(0)},{clipPath:HEART(6.4),offset:.34,easing:'ease-in-out'},{clipPath:HEART(5),offset:.5,easing:'cubic-bezier(.6,0,.3,1)'},{clipPath:HEART(95)}],1050,{easing:'cubic-bezier(.3,1.4,.5,1)'}).finished},
+ async rip(o,n){n.style.zIndex=0;const w=$('rip'),bars=[...w.querySelectorAll('i')],m=w.querySelector('img');w.style.visibility='visible';
+  bars.forEach((b,i)=>{b.style.transformOrigin=i%2?'100% 50%':'0 50%';go(b,[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],300,{delay:i*42,easing:'cubic-bezier(.7,0,.2,1)'})});
+  go(m,[{opacity:0,transform:'scale(.2) rotate(-24deg)'},{opacity:1,transform:'scale(1.12) rotate(5deg)',offset:.6},{opacity:1,transform:'none'}],420,{delay:300});
+  await ms(860);n.style.zIndex=2;o.style.visibility='hidden';send('replay');
+  go(m,[{opacity:1,transform:'none'},{opacity:0,transform:'scale(2.4)'}],260,{easing:'ease-in'});
+  bars.forEach((b,i)=>{b.style.transformOrigin=i%2?'0 50%':'100% 50%';go(b,[{transform:'scaleX(1)'},{transform:'scaleX(0)'}],340,{delay:90+i*38,easing:'cubic-bezier(.7,0,.2,1)'})});
+  await ms(700);w.style.visibility='hidden'},
+ async tab(o,n,d,back,a,b){const s=TABS.indexOf(b)>TABS.indexOf(a)?1:-1;n.style.zIndex=0;o.contentWindow.postMessage({ht:1,k:'act',f:'out',a:[s]},'*');await ms(120);n.contentWindow.postMessage({ht:1,k:'act',f:'in',a:[s]},'*');await ms(16);n.style.zIndex=2}};
+$('rip').firstChild.innerHTML=['#ffc233','#14110a','#ffb03a','#ffc233','#14110a','#ffb03a'].map((c,i)=>`<i style="top:${i*16.6}%;background:${c}"></i>`).join('');
+// Load the next screen behind this one, then play the change between them
+const show=(f,how='go',d=null,kind=null)=>{if(!INFO[f]){say('Not in this preview','That page is on the design board.');return}
+ clear();leaving=false;if(next)next.el.remove();const el=document.createElement('iframe');el.title=INFO[f][1];el.src='screens/'+f+'.html';el.style.zIndex=0;next={el,f,how,d,kind};$('phone').prepend(el);
+ const mine=next;setTimeout(()=>{if(next===mine)swap()},4000)};
+const swap=()=>{const n=next;if(!n)return;next=null;const old=cur,was=now,same=now===n.f,wasWide=size[0]>400;let back=n.how==='back',d=n.d||{},kind=n.kind||(was?kindOf(was,n.f,n.d):'push');
+ if(back&&n.kind===null)kind='push';if(n.how==='go'&&was&&!same)past.push([was,kind,d]);if(past.length>60)past.shift();cur=n.el;now=n.f;const i=INFO[now];size=[i[2]||390,i[3]||844];n.el.style.zIndex=2;
+ document.querySelectorAll('#phone iframe').forEach((f)=>{if(f!==old&&f!==n.el)f.remove()});
+ if(old){old.style.zIndex=1;if(calm||same||wasWide||size[0]>400||!old.animate)old.remove();else{if(kind==='open'&&!d.r)kind='push';if(back&&(kind==='heart'||kind==='rip'))kind='push';if(back&&kind==='tab'&&!(TABS.includes(was)&&TABS.includes(now)))kind='push';
+  Promise.resolve(MOVE[kind](old,n.el,d,back,was,now)).catch(()=>{}).then(()=>{old.remove();if(cur===n.el){n.el.getAnimations().forEach((x)=>x.cancel());n.el.style.zIndex=1}})}}
+ fit();$('back').disabled=!past.length;document.querySelectorAll('li button').forEach((b)=>b.setAttribute('aria-current',b.dataset.f===now));history.replaceState(null,'','#'+now);
+ if(on&&TOUR[step][0]===now)run();else say(i[1],calm?'Reduce Motion is on in your device settings, so things stay still':'Tap the screen to use it')};
+const goBack=()=>{const [f,k,d]=past.pop();show(f,'back',d,k)};
+const send=(f,...a)=>cur?.contentWindow?.postMessage({ht:1,k:'act',f,a},'*');
+const run=()=>{const [f,t,s,ev]=TOUR[step];say(INFO[f][1],calm?'Reduce Motion is on in your device settings, so things stay still':t);for(const [w,...a] of ev)later(()=>send(...a),w);later(()=>{const x=TOUR[step][4];step++;if(step>=TOUR.length){stop();say('That’s all of it','Now tap around, or open Screens to pick one');step=-1;return}
+ const to=TOUR[step][0];if(typeof x==='string'){leaving=to;send('tap',`a[href^="${x}.dc"]`);later(()=>{if(leaving)show(to)},900)}else if(x?.[1]==='back'&&past.length&&past[past.length-1][0]===to)goBack();else show(to,'go',null,x?.[1]||null)},s);
+ const n=TOUR.length;anim=$('line').firstChild.animate([{transform:`scaleX(${step/n})`},{transform:`scaleX(${(step+1)/n})`}],{duration:s*1000,fill:'both'})};
+const paint=()=>{$('play').innerHTML=on?icon.stop:icon.play};
+const start=()=>{on=true;if(step<0)step=0;paint();show(TOUR[step][0])};
+const stop=()=>{on=false;clear();paint();say(INFO[now]?.[1]||'','Tour paused. Tap the screen to use it')};
+$('play').onclick=()=>on?stop():start();
+$('again').onclick=()=>now&&show(now,'same');
+$('back').onclick=()=>{if(!past.length)return;if(on)stop();goBack()};
+$('kind').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;[...$('kind').children].forEach((x)=>x.setAttribute('aria-pressed',x===b));TOUR=[PAGES,FULL,QUIET][b.dataset.k];step=0;start()};
+const sheet=(v)=>{$('list').classList.toggle('on',v);if(v){if(on)stop();$('list').querySelector('[aria-current=true]')?.scrollIntoView({block:'center'})}};
+$('open').onclick=()=>{sheet(true);$('shut').focus()};$('shut').onclick=()=>{sheet(false);$('open').focus()};addEventListener('keydown',(e)=>{if(e.key==='Escape')sheet(false)});
+$('all').innerHTML=window.SCREENS.map(([s,x])=>`<h2>${s}</h2><ul>${x.map(([f,t])=>`<li><button data-f="${f}">${t}</button></li>`).join('')}</ul>`).join('')+'<h2>Also</h2><ul><li><a href="https://claude.ai/artifact/FgHrt9wiDohVPMR34r1Hwq">3D home page</a></li><li><a href="https://claude.ai/artifact/KacsLZz7BA4kp8WtiiUt6V">Rope game</a></li></ul>';
+$('all').onclick=(e)=>{const b=e.target.closest('button');if(!b)return;if(on)stop();sheet(false);show(b.dataset.f)};
+addEventListener('message',(e)=>{const d=e.data;if(!d||!d.ht)return;if(next&&e.source===next.el.contentWindow&&d.k==='ready')return swap();if(!cur||e.source!==cur.contentWindow)return;if(d.k==='touch'&&on)stop();if(d.k==='go'){if(on&&leaving===d.to){show(d.to,'go',d);return}if(on)stop();if(d.back){if(past.length&&past[past.length-1][0]===d.to)goBack();else show(d.to,'back',null,null)}else show(d.to,'go',d)}});
+paint();fit();
+const boot=(s)=>{const h=location.hash.slice(1);past=(s?.past||[]).filter((f)=>Array.isArray(f)&&INFO[f[0]]);if(s?.now&&INFO[s.now]){step=s.step??-1;on=false;paint();show(s.now,'same')}else if(INFO[h])show(h);else start()};
+window.claude?.hot?.snapshot?.(()=>({now,past,step}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+window.__pv={get now(){return now},get on(){return on},get TOUR(){return TOUR},get step(){return step}};
+}
+</script>
+</body>
+</html>

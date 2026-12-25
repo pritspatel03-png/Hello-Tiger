@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game: truth or dare</title>
+<meta name="viewport" content="width=device-width">
+<script src="../lib/react.production.min.js"></script>
+<script src="../lib/react-dom.production.min.js"></script>
+<script src="base.js"></script>
+<style>x-dc{display:block}html{overflow:hidden}body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc></x-dc>
+<template id="look">
+<helmet>
+
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@keyframes fa{from{transform:perspective(900px) rotateY(-100deg) scale(.86)}}@keyframes fb{from{transform:perspective(900px) rotateY(100deg) scale(.86)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppGames.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">Truth or dare</span></div><div style="position: relative; margin-top: 32px; height: 452px"><div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 36px; background: #8a5a08; transform: rotate(5deg)"></div><div aria-hidden="true" style="position: absolute; inset: 0; border-radius: 36px; background: #c98a16; transform: rotate(-3deg)"></div><div style="animation: {{an}} .5s cubic-bezier(.25,1.1,.4,1); position: absolute; inset: 0; box-sizing: border-box; border-radius: 36px; background: {{bg}}; color: {{col}}; padding: 26px 24px; display: flex; flex-direction: column; justify-content: space-between"><div style="font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 30px">{{kind}}</div><div aria-live="polite" style="font-size: 32px; line-height: 1.2; font-weight: 800; letter-spacing: -0.02em; text-wrap: pretty">{{text}}</div><div style="font-size: 15px; font-weight: 700">{{turn}}</div></div></div>
+<div style="margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><button type="button" onClick="{{truth}}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Truth</span></button><button type="button" onClick="{{dare}}" style="height: 64px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #1f5c4d; color: #fff6dd; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Dare</span></button></div><button type="button" onClick="{{skip}}" style="margin-top: 8px; height: 48px; border: 0; background: transparent; color: #cdb98e; font: 700 16px Inter, sans-serif; cursor: pointer">Skip, no questions asked</button>
+</div>
+</template>
+<script>window.__C=(()=>{
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { k: 0, i: 0, t: 0 }; }
+renderVals() {
+const T = ['What did you think when you first read my prompts?', 'What’s the longest you’ve gone without doing laundry this term?', 'Which class would you drop tomorrow?', 'What do people get wrong about you?'], R = ['Send me the last photo of food on your phone.', 'Voice note: sing the first song that comes to mind.', 'Text me your walk to class using only sounds.', 'Pick where we meet. You have ten seconds.']; const s = this.state, L = s.k ? R : T; const go = (k) => this.setState({ k, i: (this.state.i + 1) % 4, t: 1 - this.state.t }); return { an: s.i % 2 ? 'fa' : 'fb', kind: s.k ? 'Dare' : 'Truth', text: L[s.i], turn: s.t ? 'Theo’s turn to answer' : 'Your turn to answer', bg: s.k ? '#1f5c4d' : '#ffd23e', col: s.k ? '#fff6dd' : '#241a05', truth: () => go(0), dare: () => go(1), skip: () => this.setState({ i: (s.i + 1) % 4 }) };
+}
+}
+
+return Component})()</script>
+<script src="draw.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

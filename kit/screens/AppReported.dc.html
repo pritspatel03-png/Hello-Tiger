@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Report sent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 18px"><span style="width: 92px; height: 92px; flex: none; box-sizing: border-box; border-radius: 26px; border: 1.5px solid #8a6a2a; background: #0f0b05; color: #ffe9b0; display: grid; place-items: center; filter: drop-shadow(0 0 9px rgba(255, 180, 40, 0.45)); "><svg aria-hidden="true" width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 3l8 2.8V12c0 4.8-3.4 7.6-8 9.2C7.4 19.6 4 16.8 4 12V5.8z" fill="currentColor" fill-opacity=".24" stroke="none"></path><path d="M12 3l8 2.8V12c0 4.8-3.4 7.6-8 9.2C7.4 19.6 4 16.8 4 12V5.8z"></path><circle cx="12" cy="14.2" r="2.1" fill="currentColor" stroke="none"></circle><circle cx="8.9" cy="11.3" r="1" fill="currentColor" stroke="none"></circle><circle cx="10.9" cy="9.3" r="1" fill="currentColor" stroke="none"></circle><circle cx="13.1" cy="9.3" r="1" fill="currentColor" stroke="none"></circle><circle cx="15.1" cy="11.3" r="1" fill="currentColor" stroke="none"></circle></svg></span><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 68px; line-height: 1.08; text-wrap: balance; ">Theo is gone.</h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; font-size: 18px; color: #fff3d6">He’s blocked and can’t see you or message you. A real person will read your report within 24 hours and email you what we did.</p></div><div style="display: flex; flex-direction: column; gap: 10px"><a href="AppHome.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Back to home</span></a><a href="AppHelp.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: transparent; color: #ff9d7a; border: 2px solid #7a3b26; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>I need help now</span></a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

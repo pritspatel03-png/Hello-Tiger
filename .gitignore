@@ -1,0 +1,17 @@
+node_modules/
+.env*
+!.env.example
+!**/.env.example
+.next/
+.expo/
+dist/
+*.zip
+/hello-tiger-all-pages.png
+kit/all-pages.png
+graphify-out/
+supabase/.temp/
+
+supabase/signing_keys.json
+.vercel/
+*.apk
+supabase/production-keys.json

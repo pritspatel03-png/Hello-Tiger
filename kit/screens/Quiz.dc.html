@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiz question</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#8a4d00}a:hover{color:#241a05}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #fff6dd; color: #241a05; font-family: Inter, system-ui, sans-serif; padding: 64px 24px 32px; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-family: Anton, 'Arial Narrow', sans-serif; font-size: 22px; letter-spacing: 0.02em; text-transform: uppercase">Question {{number}}</span><span style="font-size: 15px; font-weight: 600; color: #5f4e30">of 20</span></div>
+<div role="img" aria-label="Quiz progress" style="height: 14px; margin: 14px 0 44px; box-sizing: border-box; border: 2px solid #241a05; border-radius: 8px; background: #fffdf4; overflow: hidden"><div style="height: 100%; width: {{progress}}; background: #f2a007"></div></div>
+<h1 style="margin: 0 0 32px; min-height: 104px; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 46px; line-height: 1.1; text-transform: uppercase">{{question}}</h1>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<sc-for list="{{options}}" as="o" hint-placeholder-count="4">
+<button type="button" onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="display: flex; align-items: center; gap: 14px; min-height: 70px; padding: 12px 18px; box-sizing: border-box; border: 2px solid #241a05; border-radius: 18px; background: {{o.bg}}; box-shadow: {{o.shadow}}; color: #241a05; font: 700 17px Inter, sans-serif; text-align: left; cursor: pointer"><span>{{o.label}}</span></button>
+</sc-for>
+</div>
+<div style="margin-top: auto; display: flex; gap: 12px">
+<button type="button" onClick="{{back}}" style="height: 58px; padding: 0 22px; border: 2px solid #241a05; border-radius: 16px; background: #fffdf4; color: #241a05; font: 800 16px Inter, sans-serif; cursor: pointer">Back</button>
+<button type="button" onClick="{{next}}" style="flex: 1; height: 58px; border: 0; border-radius: 16px; background: #241a05; color: #fff6dd; font: 800 17px Inter, sans-serif; cursor: pointer">Next question</button>
+</div>
+<p style="margin: 14px 0 0; text-align: center; font-size: 14px; color: #5f4e30">Saved as you go. Edit until Feb 10.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 0, picks: { 0: 1 } }; }
+renderVals() {
+const qs = [
+['Crossing the Quad in February?', ['Embrace the snow', 'Take the tunnels', 'Run for it', 'Not leaving my bed']],
+['Your spot in the Killam?', ['Silent floor, headphones on', 'The atrium, with a coffee', 'Napping in the stacks', 'I have never been']],
+['Halifax, 2 AM. You’re eating', ['A donair, extra sauce', 'A pizza slice bigger than me', 'Whatever’s in the fridge', 'Nothing. I’m asleep']],
+['What are you looking for?', ['Something serious', 'Something casual', 'Not sure yet', 'A new friend']]
+];
+const s = this.state, q = qs[s.i];
+return {
+number: s.i + 1, question: q[0], progress: ((s.i + 1) * 5) + '%',
+options: q[1].map((label, n) => { const on = s.picks[s.i] === n; return { label, on, bg: on ? '#f2a007' : '#fffdf4', shadow: on ? '5px 5px 0 #241a05' : 'none', pick: () => this.setState({ picks: { ...this.state.picks, [this.state.i]: n } }) }; }),
+next: () => this.setState({ i: (this.state.i + 1) % qs.length }),
+back: () => this.setState({ i: Math.max(0, this.state.i - 1) })
+};
+}
+}
+</script>
+</body>
+</html>

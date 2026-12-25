@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Countdown home, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="background: #ffc233; color: #241a05; border-bottom: 2px solid #ffc233; padding: 64px 24px 30px">
+<div style="font-size: 17px; font-weight: 700">You’re in. Matches drop in</div>
+<div style="font-family: Anton, 'Arial Narrow', sans-serif; font-size: 196px; line-height: 1.06; margin: 2px 0 0 -4px">49</div>
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-family: Anton, 'Arial Narrow', sans-serif; font-size: 40px; line-height: 1.1; text-transform: uppercase">Days</span><span style="font-size: 16px; font-weight: 700">Thu, Feb 11, 9:00 AM</span></div>
+</div>
+<div style="flex: 1; padding: 26px 24px 0; display: flex; flex-direction: column">
+<a href="Quiz.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 64px; border-bottom: 2px solid #453619; text-decoration: none"><span style="font-size: 18px; font-weight: 800">Your quiz</span><span style="font-size: 16px; color: #cdb98e">20 of 20, edit</span></a>
+<a href="Events.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 64px; border-bottom: 2px solid #453619; text-decoration: none"><span style="font-size: 18px; font-weight: 800">Free times</span><span style="font-size: 16px; color: #cdb98e">3 windows</span></a>
+<a href="MatchesDark.dc.html" style="display: flex; align-items: center; justify-content: space-between; min-height: 64px; border-bottom: 2px solid #453619; text-decoration: none"><span style="font-size: 18px; font-weight: 800">Preview match day</span><span style="font-size: 16px; color: #cdb98e">Sample</span></a>
+<p style="margin: 20px 0 0; font-size: 15px; line-height: 1.5; color: #cdb98e">Match day is right before study break. No good match? We’ll say so.</p>
+</div>
+<nav aria-label="App" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 2px solid #453619; background: #1d180e; padding: 8px 8px 22px; font-size: 14px; font-weight: 700; text-align: center">
+<a href="HomeDark.dc.html" aria-current="page" style="display: grid; place-items: center; min-height: 48px; border-radius: 14px; background: #ffc233; color: #241a05; text-decoration: none">Home</a>
+<a href="MatchesDark.dc.html" style="display: grid; place-items: center; min-height: 48px; text-decoration: none">Matches</a>
+<a href="Events.dc.html" style="display: grid; place-items: center; min-height: 48px; text-decoration: none">Events</a>
+<a href="LoginDark.dc.html" style="display: grid; place-items: center; min-height: 48px; text-decoration: none">Profile</a>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

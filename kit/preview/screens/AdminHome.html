@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: today</title>
+<meta name="viewport" content="width=device-width">
+<script src="../lib/react.production.min.js"></script>
+<script src="../lib/react-dom.production.min.js"></script>
+<script src="base.js"></script>
+<style>x-dc{display:block}html{overflow:hidden}body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc></x-dc>
+<template id="look">
+<helmet>
+
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex"><nav aria-label="Admin" style="flex: 0 0 216px; box-sizing: border-box; padding: 28px 16px; border-right: 2px solid #453619; display: flex; flex-direction: column; gap: 4px"><div style="font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 26px; padding: 0 12px 20px">Hello <span style="color: #ffc233">Tiger</span></div><a href="AdminHome.dc.html" aria-current="page" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; background: #ffc233; color: #241a05">Today</a><a href="AdminReports.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Reports</a><a href="AdminVerify.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Selfie checks</a><a href="AdminMatch.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Match run</a><a href="AdminEvents.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Events</a><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Users</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Quiz editor</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Messages out</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Data requests</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Audit log</button><div style="margin-top: auto; padding: 0 12px; font-size: 14px; line-height: 1.45; color: #cdb98e">Two-step login on. Everything you do here is logged.</div></nav><main style="flex: 1; min-width: 0; padding: 32px 36px 40px"><div style="display: flex; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 46px; line-height: 1.08; text-wrap: balance; ">Three things need you</h1><span style="font-size: 15px; color: #cdb98e">Sample data</span></div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px"><a href="AdminReports.dc.html" style="padding: 20px 22px; border-radius: 26px; background: #e4572e; color: #1c0a03; text-decoration: none"><span style="display: block; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 72px; line-height: 1.05">2</span><span style="display: block; font-size: 18px; font-weight: 800">reports waiting</span><span style="display: block; font-size: 15px; margin-top: 2px">Oldest: 5 hours</span></a><a href="AdminHome.dc.html" style="padding: 20px 22px; border-radius: 26px; background: #2a2114; color: #fff3d6; text-decoration: none"><span style="display: block; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 72px; line-height: 1.05">1</span><span style="display: block; font-size: 18px; font-weight: 800">data request</span><span style="display: block; font-size: 15px; margin-top: 2px">Due in 26 days</span></a><a href="AdminHome.dc.html" style="padding: 20px 22px; border-radius: 26px; background: #2a2114; color: #fff3d6; text-decoration: none"><span style="display: block; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 72px; line-height: 1.05">4</span><span style="display: block; font-size: 18px; font-weight: 800">events to check</span><span style="display: block; font-size: 15px; margin-top: 2px">Before Monday</span></a></div>
+<h2 style="margin: 36px 0 14px; font-size: 20px; font-weight: 800">Where people stop signing up</h2><div style="display: flex; flex-direction: column; gap: 10px"><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 60px; gap: 16px; align-items: center; font-size: 16px"><span style="font-weight: 600">Got a code</span><span style="height: 34px; border-radius: 10px; background: #1f190f"><span style="display: block; height: 34px; width: 100%; border-radius: 10px; background: #8a6a2a"></span></span><span style="font-weight: 800; font-variant-numeric: tabular-nums; text-align: right">420</span></div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 60px; gap: 16px; align-items: center; font-size: 16px"><span style="font-weight: 600">Finished age and rules</span><span style="height: 34px; border-radius: 10px; background: #1f190f"><span style="display: block; height: 34px; width: 93%; border-radius: 10px; background: #8a6a2a"></span></span><span style="font-weight: 800; font-variant-numeric: tabular-nums; text-align: right">391</span></div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 60px; gap: 16px; align-items: center; font-size: 16px"><span style="font-weight: 600">Added photos</span><span style="height: 34px; border-radius: 10px; background: #1f190f"><span style="display: block; height: 34px; width: 72%; border-radius: 10px; background: #ffc233"></span></span><span style="font-weight: 800; font-variant-numeric: tabular-nums; text-align: right">302</span></div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 60px; gap: 16px; align-items: center; font-size: 16px"><span style="font-weight: 600">Wrote prompts</span><span style="height: 34px; border-radius: 10px; background: #1f190f"><span style="display: block; height: 34px; width: 67%; border-radius: 10px; background: #8a6a2a"></span></span><span style="font-weight: 800; font-variant-numeric: tabular-nums; text-align: right">281</span></div><div style="display: grid; grid-template-columns: 220px minmax(0, 1fr) 60px; gap: 16px; align-items: center; font-size: 16px"><span style="font-weight: 600">Finished 20 questions</span><span style="height: 34px; border-radius: 10px; background: #1f190f"><span style="display: block; height: 34px; width: 56%; border-radius: 10px; background: #8a6a2a"></span></span><span style="font-weight: 800; font-variant-numeric: tabular-nums; text-align: right">236</span></div></div><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; margin-top: 18px">Photos lose the most people. Try letting them add photos after the quiz.</p></main></div>
+</template>
+<script>window.__C=(()=>{
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+
+return Component})()</script>
+<script src="draw.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

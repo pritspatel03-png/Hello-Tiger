@@ -1,0 +1,63 @@
+import 'server-only';
+import { createPublicKey, verify } from 'node:crypto';
+import { createClient } from '@supabase/supabase-js';
+
+export const need = (n: string) => { const v = process.env[n]; if (!v) throw new Error('Missing ' + n); return v; };
+export const DISCLAIMER = 'Independent student project. Not affiliated with, endorsed by, or operated by Dalhousie University.';
+const dev = process.env.NODE_ENV !== 'production';
+
+/** The secret key skips every database rule. Only where no student login could do the job. */
+export const secretClient = () => createClient(need('NEXT_PUBLIC_SUPABASE_URL'), need('SUPABASE_SECRET_KEY'), { auth: { persistSession: false } });
+/** The database as this student sees it, with all its rules. */
+export const asStudent = (req: Request) => createClient(need('NEXT_PUBLIC_SUPABASE_URL'), need('NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY'), { auth: { persistSession: false }, global: { headers: { Authorization: req.headers.get('authorization') ?? '' } } });
+
+export const ip = (r: Request) => r.headers.get('x-vercel-forwarded-for') ?? 'unknown';
+export async function isHuman(token: string, address: string) {
+  if (dev && !process.env.TURNSTILE_SECRET_KEY) return true; // your own computer only
+  const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: need('TURNSTILE_SECRET_KEY'), response: token, remoteip: address }) });
+  return (await r.json()).success === true;
+}
+export async function email(to: string, subject: string, text: string) {
+  if (dev && !process.env.RESEND_API_KEY) return console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`);
+  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + need('RESEND_API_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: need('MAIL_FROM'), to, subject, text: `${text}\n\n${DISCLAIMER}` }) });
+  if (!r.ok) console.error('email failed', r.status);
+}
+
+/** Removes a deleted student's files at once. If this fails, the hourly clean-up finds them. */
+export async function wipe(account: string) {
+  const store = secretClient().storage;
+  for (const bucket of ['photos', 'blurs', 'selfies', 'voice']) for (let n = 0; n < 50; n++) {
+    const { data } = await store.from(bucket).list(account, { limit: 100 });
+    if (!data?.length || (await store.from(bucket).remove(data.map((f) => `${account}/${f.name}`))).error) break;
+  }
+}
+
+/** Who is asking? Checks the signature, the time, and that the login was not ended. Anything odd means nobody. */
+export async function student(req: Request): Promise<string | null> {
+  try {
+    const [h, p, s] = (req.headers.get('authorization') ?? '').replace('Bearer ', '').split('.');
+    const { kty, crv, x, y } = JSON.parse(need('LOGIN_SIGNING_KEY')), key = { kty, crv, x, y }; // the public half is enough to check
+    if (!verify('sha256', Buffer.from(h + '.' + p), { key: createPublicKey({ key, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url'))) return null;
+    const c = JSON.parse(Buffer.from(p, 'base64url').toString()) as { sub: string; session_id: string; exp: number };
+    if (c.exp < Date.now() / 1000) return null;
+    const live = await secretClient().rpc('login_live', { p_account: c.sub, p_session: c.session_id });
+    return live.data === true ? c.sub : null;
+  } catch { return null; }
+}
+export const allow = async (key: string, max: number, seconds: number) => (await secretClient().rpc('login_allow', { p_key: `${key}/${seconds}`, p_max: max, p_seconds: seconds })).data === true;
+export const no = (error: string, status: number) => Response.json({ error }, { status });
+
+/** Phones show only this text. Never a name or a message on the lock screen. */
+export async function push(tokens: string[], body: string) {
+  let sent = 0;
+  for (let i = 0; i < tokens.length; i += 100) { // Expo takes 100 at a time
+    const r = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.EXPO_ACCESS_TOKEN && { Authorization: 'Bearer ' + process.env.EXPO_ACCESS_TOKEN }) }, body: JSON.stringify(tokens.slice(i, i + 100).map((to) => ({ to, body, sound: 'default' }))) });
+    if (r.ok) sent += Math.min(100, tokens.length - i); else console.error('push failed', r.status);
+  }
+  return sent;
+}
+export async function ring() {
+  const { data, error } = await secretClient().rpc('take_alerts');
+  if (error) throw new Error('take_alerts');
+  return push(data as string[], 'New message');
+}

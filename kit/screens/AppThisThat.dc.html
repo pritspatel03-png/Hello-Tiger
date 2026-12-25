@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game: this or that</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 0; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 58px 22px 18px; display: flex; align-items: center; justify-content: space-between"><a href="AppGames.dc.html" aria-label="Leave the game" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 6l12 12M18 6L6 18"></path></svg></a><span style="font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 24px">{{n}} <span style="color: #cdb98e">of 5</span></span><span style="width: 46px"></span></div>
+<sc-for list="{{s}}" as="o" hint-placeholder-count="2"><button type="button" aria-pressed="{{o.on}}" onClick="{{o.tap}}" style="flex: 1; min-height: 0; border: 0; background: {{o.bg}}; color: {{o.col}}; padding: 18px 24px; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; text-align: left; font-family: Inter, sans-serif; cursor: pointer"><span style="font: 400 60px/1.06 Anton, sans-serif; text-transform: uppercase; max-width: 330px">{{o.t}}</span><span style="min-height: 40px; display: flex; gap: 8px"><sc-for list="{{o.who}}" as="w" hint-placeholder-count="1"><span style="height: 40px; padding: 0 16px; border-radius: 13px; background: #241a05; color: #fff6dd; font-size: 16px; font-weight: 800; display: flex; align-items: center">{{w}}</span></sc-for></span></button></sc-for>
+<div style="padding: 18px 22px 26px; min-height: 134px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px"><div aria-live="polite" style="font-size: 18px; font-weight: 700; text-align: center">{{say}}</div><sc-if value="{{end}}" hint-placeholder-val="{{ false }}"><a href="AppGameEnd.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>See how you did</span></a></sc-if><sc-if value="{{more}}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{next}}" style="height: 58px; border: 0; border-radius: 18px; background: {{nb}}; color: {{nc}}; font: 800 17px Inter, sans-serif; cursor: pointer">Next one</button></sc-if></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 0, k: {} }; }
+renderVals() {
+const Q = [['Hot chocolate', 'Double double', 0], ['Oval at night', 'Ferry at sunset', 1], ['Snow day in bed', 'Snowball fight', 1], ['Donair', 'Garlic fingers', 0], ['Text first', 'Wait and suffer', 0]]; const s = this.state, q = Q[s.i], me = s.k[s.i], done = me !== undefined, same = me === q[2], last = s.i === 4; const mk = (x) => ({ t: q[x], on: me === x, bg: x ? '#ffb03a' : '#ffe3a1', col: '#241a05', who: done ? [].concat(me === x ? ['You'] : [], q[2] === x ? ['Theo'] : []) : [], tap: () => { if (this.state.k[this.state.i] === undefined) this.setState({ k: { ...this.state.k, [this.state.i]: x } }); } }); return { n: s.i + 1, s: [mk(0), mk(1)], say: !done ? 'Tap one. Theo picked already.' : same ? 'Same. That’s a good sign.' : 'Opposites. Somebody has to share.', nb: done ? '#ffc233' : '#2a2114', nc: done ? '#241a05' : '#cdb98e', end: last && done, more: !(last && done), next: () => { if (done && !last) this.setState({ i: s.i + 1 }); } };
+}
+}
+</script>
+</body>
+</html>

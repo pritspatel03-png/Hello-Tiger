@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wrong password</title>
+<meta name="viewport" content="width=device-width">
+<script src="../lib/react.production.min.js"></script>
+<script src="../lib/react-dom.production.min.js"></script>
+<script src="base.js"></script>
+<style>x-dc{display:block}html{overflow:hidden}body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc></x-dc>
+<template id="look">
+<helmet>
+
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppWelcome.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">Log in</span></div><div style="height: 40px; flex: none"></div><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 60px; line-height: 1.08; text-wrap: balance; ">That’s not it.</h1>
+<div role="alert" style="margin: 20px 0 24px; padding: 16px 18px; border-radius: 20px; background: #3a1a10; color: #ffd9cb; font-size: 16px; line-height: 1.45">Wrong email or password. You have 3 tries left.</div>
+<div style="display: flex; justify-content: space-between; align-items: center; min-height: 30px; margin-bottom: 6px"><label for="em" style="font-size: 15px; font-weight: 700">Your Dal email</label></div><div style="display: flex; align-items: center; height: 62px; flex: none; box-sizing: border-box; border: 2px solid #453619; border-radius: 18px; background: #1f190f; padding: 0 8px 0 18px"><input id="em" autocomplete="username" type="text" inputmode="email" placeholder="ab123456" value="{{em}}" onChange="{{tem}}" style="flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: transparent; color: #fff3d6; font: 700 18px Inter, sans-serif"><span style="padding-right: 10px; font-size: 18px; font-weight: 700; color: #cdb98e">@dal.ca</span></div><div style="height: 18px; flex: none"></div><div style="display: flex; justify-content: space-between; align-items: center; min-height: 30px; margin-bottom: 6px"><label for="pa" style="font-size: 15px; font-weight: 700">Password</label></div><div style="display: flex; align-items: center; height: 62px; flex: none; box-sizing: border-box; border: 2px solid #e4572e; border-radius: 18px; background: #1f190f; padding: 0 8px 0 18px"><input id="pa" autocomplete="current-password" type="{{pt}}" value="{{a}}" onChange="{{ta}}" style="flex: 1; min-width: 0; height: 46px; padding: 0; border: 0; outline: 0; background: transparent; color: #fff3d6; font: 700 18px Inter, sans-serif"><button type="button" onClick="{{show}}" aria-label="{{sl}} password" style="height: 46px; padding: 0 12px; border: 0; background: transparent; color: #ffc233; font: 700 15px Inter, sans-serif; cursor: pointer">{{sl}}</button></div>
+<div style="height: 22px; flex: none"></div><div style="display: flex; flex-direction: column; gap: 10px"><a href="AppHome.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Try again</span></a><a href="AppForgot.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: transparent; color: #fff3d6; border: 2px solid #6b5630; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Reset my password</span></a></div>
+</div>
+</template>
+<script>window.__C=(()=>{
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { a: 'tigertiger', s: false, em: 'ab123456' }; }
+renderVals() {
+return { pt: this.state.s ? 'text' : 'password', sl: this.state.s ? 'Hide' : 'Show', show: () => this.setState({ s: !this.state.s }), a: this.state.a, ta: (e) => this.setState({ a: e.target.value }), em: this.state.em, tem: (e) => this.setState({ em: e.target.value }) };
+}
+}
+
+return Component})()</script>
+<script src="draw.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

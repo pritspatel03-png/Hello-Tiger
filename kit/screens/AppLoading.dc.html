@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loading</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@keyframes run{0%,60%,100%{transform:none}30%{transform:translateY(-20px) rotate(-6deg)}}.run{animation:run .9s infinite ease-in-out}@media (prefers-reduced-motion:reduce){.run{animation:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 60px; line-height: 1.08; text-wrap: balance; ">Your <span style="color: #ffc233">three.</span></h1><div role="status" aria-label="Loading your matches" style="display: flex; flex-direction: column; gap: 12px; margin-top: 18px"><div style="height: 316px; border-radius: 30px; background: #2a2114"></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><div style="height: 128px; border-radius: 26px; background: #1f190f"></div><div style="height: 128px; border-radius: 26px; background: #1f190f"></div></div></div><div aria-hidden="true" style="margin-top: 34px; display: flex; justify-content: center; gap: 14px"><svg class="run" style="animation-delay: 0s" width="62" height="62" viewBox="0 0 120 120"><circle cx="26" cy="23" r="14" fill="#ffc233"/><circle cx="94" cy="23" r="14" fill="#ffc233"/><circle cx="25" cy="22" r="6.5" fill="#241a05"/><circle cx="95" cy="22" r="6.5" fill="#241a05"/><path d="M60 109C41 95 11 75 11 46 11 28 24 17 39 17 49 17 56 22 60 31 64 22 71 17 81 17 96 17 109 28 109 46 109 75 79 95 60 109Z" fill="#ffc233"/><g fill="#241a05"><path d="M56.5 35h7L60 50z"/><path d="M44.5 27l6 4 .5 11c-4-3-6.5-8-6.5-15zM75.5 27l-6 4-.5 11c4-3 6.5-8 6.5-15z"/><path d="M11.3 42c6 0 11 2 15 6-5 2-10 2-14.5 1zM108.7 42c-6 0-11 2-15 6 5 2 10 2 14.5 1zM14 60c6-1 12 0 17 4-5 3-10 3.5-14.5 2.5zM106 60c-6-1-12 0-17 4 5 3 10 3.5 14.5 2.5zM23.5 77c5-2 10-2 15 1-3.5 4-7 5.5-10.5 5zM96.5 77c-5-2-10-2-15 1 3.5 4 7 5.5 10.5 5z"/></g><ellipse cx="60" cy="81" rx="21" ry="15" fill="#fff3d6"/><ellipse cx="41" cy="55" rx="6" ry="7.5" fill="#241a05"/><ellipse cx="79" cy="55" rx="6" ry="7.5" fill="#241a05"/><circle cx="43.5" cy="52" r="2.2" fill="#fff"/><circle cx="81.5" cy="52" r="2.2" fill="#fff"/><path d="M60 77c-5-3-8-5.5-8-8.5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-3 5.5-8 8.5z" fill="#241a05"/><path d="M50 81c0 6 10 6 10 0 0 6 10 6 10 0" fill="none" stroke="#241a05" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="run" style="animation-delay: 0.14s" width="62" height="62" viewBox="0 0 120 120"><circle cx="26" cy="23" r="14" fill="#ffc233"/><circle cx="94" cy="23" r="14" fill="#ffc233"/><circle cx="25" cy="22" r="6.5" fill="#241a05"/><circle cx="95" cy="22" r="6.5" fill="#241a05"/><path d="M60 109C41 95 11 75 11 46 11 28 24 17 39 17 49 17 56 22 60 31 64 22 71 17 81 17 96 17 109 28 109 46 109 75 79 95 60 109Z" fill="#ffc233"/><g fill="#241a05"><path d="M56.5 35h7L60 50z"/><path d="M44.5 27l6 4 .5 11c-4-3-6.5-8-6.5-15zM75.5 27l-6 4-.5 11c4-3 6.5-8 6.5-15z"/><path d="M11.3 42c6 0 11 2 15 6-5 2-10 2-14.5 1zM108.7 42c-6 0-11 2-15 6 5 2 10 2 14.5 1zM14 60c6-1 12 0 17 4-5 3-10 3.5-14.5 2.5zM106 60c-6-1-12 0-17 4 5 3 10 3.5 14.5 2.5zM23.5 77c5-2 10-2 15 1-3.5 4-7 5.5-10.5 5zM96.5 77c-5-2-10-2-15 1 3.5 4 7 5.5 10.5 5z"/></g><ellipse cx="60" cy="81" rx="21" ry="15" fill="#fff3d6"/><path d="M33 58c3-9 13-9 16 0M71 58c3-9 13-9 16 0" fill="none" stroke="#241a05" stroke-width="5" stroke-linecap="round"/><path d="M60 77c-5-3-8-5.5-8-8.5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-3 5.5-8 8.5z" fill="#241a05"/><path d="M50 81h20c0 14-20 14-20 0z" fill="#241a05" stroke="#241a05" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="run" style="animation-delay: 0.28s" width="62" height="62" viewBox="0 0 120 120"><circle cx="26" cy="23" r="14" fill="#ffc233"/><circle cx="94" cy="23" r="14" fill="#ffc233"/><circle cx="25" cy="22" r="6.5" fill="#241a05"/><circle cx="95" cy="22" r="6.5" fill="#241a05"/><path d="M60 109C41 95 11 75 11 46 11 28 24 17 39 17 49 17 56 22 60 31 64 22 71 17 81 17 96 17 109 28 109 46 109 75 79 95 60 109Z" fill="#ffc233"/><g fill="#241a05"><path d="M56.5 35h7L60 50z"/><path d="M44.5 27l6 4 .5 11c-4-3-6.5-8-6.5-15zM75.5 27l-6 4-.5 11c4-3 6.5-8 6.5-15z"/><path d="M11.3 42c6 0 11 2 15 6-5 2-10 2-14.5 1zM108.7 42c-6 0-11 2-15 6 5 2 10 2 14.5 1zM14 60c6-1 12 0 17 4-5 3-10 3.5-14.5 2.5zM106 60c-6-1-12 0-17 4 5 3 10 3.5 14.5 2.5zM23.5 77c5-2 10-2 15 1-3.5 4-7 5.5-10.5 5zM96.5 77c-5-2-10-2-15 1 3.5 4 7 5.5 10.5 5z"/></g><ellipse cx="60" cy="81" rx="21" ry="15" fill="#fff3d6"/><ellipse cx="41" cy="55" rx="6" ry="7.5" fill="#241a05"/><ellipse cx="79" cy="55" rx="6" ry="7.5" fill="#241a05"/><circle cx="43.5" cy="52" r="2.2" fill="#fff"/><circle cx="81.5" cy="52" r="2.2" fill="#fff"/><path d="M60 77c-5-3-8-5.5-8-8.5a4 4 0 0 1 8-1 4 4 0 0 1 8 1c0 3-3 5.5-8 8.5z" fill="#241a05"/><path d="M50 81c0 6 10 6 10 0 0 6 10 6 10 0" fill="none" stroke="#241a05" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; margin-top: 14px; text-align: center; font-size: 17px">Everybody showed up at once. Two seconds.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

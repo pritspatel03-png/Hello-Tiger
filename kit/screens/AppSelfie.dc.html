@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Take a selfie</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div data-picture-slot style="position: absolute; inset: 0; background: radial-gradient(60% 40% at 50% 38%, #8a5a26, #3d230c 70%, #1a0f05)"></div>
+<svg aria-hidden="true" width="390" height="844" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0"><path fill-rule="evenodd" d="M0 0H390V844H0Z M195 168a132 170 0 1 0 .1 0Z" fill="#14110a" fill-opacity=".82"></path><ellipse cx="195" cy="338" rx="132" ry="170" fill="none" stroke="#ffc233" stroke-width="5"></ellipse></svg>
+<div style="position: relative; display: flex; justify-content: space-between; align-items: center"><a href="AppVerify.dc.html" aria-label="Close" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: #14110a; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 6l12 12M18 6L6 18"></path></svg></a><span style="font-size: 16px; font-weight: 700">Your camera</span><span style="width: 46px"></span></div>
+<div style="position: relative; margin-top: auto; text-align: center"><div aria-live="polite"><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 42px; line-height: 1.08; text-wrap: balance; ">{{pose}}</h1></div><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; margin: 8px 20px 20px; color: #fff3d6">A new pose each time, so nobody can use an old photo.</p>
+<div style="display: grid; grid-template-columns: 1fr 84px 1fr; align-items: center"><button type="button" onClick="{{swap}}" style="height: 48px; border: 0; background: transparent; color: #ffc233; font: 700 15px Inter, sans-serif; cursor: pointer">New pose</button><a href="AppSelfieCheck.dc.html" aria-label="Take the photo" style="width: 84px; height: 84px; box-sizing: border-box; border: 5px solid #fff6dd; border-radius: 50%; padding: 6px; display: block"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: #ffc233"></span></a><span></span></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 0 }; }
+renderVals() {
+const P = ['Hold up two fingers', 'Touch your nose', 'Wave with one hand', 'Thumbs up']; return { pose: P[this.state.i], swap: () => this.setState({ i: (this.state.i + 1) % P.length }) };
+}
+}
+</script>
+</body>
+</html>

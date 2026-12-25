@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ask before calling</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppChat.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">Call Theo</span></div><div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px"><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 54px; line-height: 1.08; text-wrap: balance; ">Nobody gets a <span style="color: #ffc233">surprise call.</span></h1><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; font-size: 18px">Theo gets a message first. Your call only starts when you’ve both said yes.</p>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 6px"><sc-for list="{{k}}" as="k" hint-placeholder-count="2"><button type="button" aria-pressed="{{k.on}}" onClick="{{k.tap}}" style="min-height: 92px; padding: 0 20px; border: 2px solid {{k.line}}; border-radius: 24px; background: {{k.bg}}; color: {{k.col}}; text-align: left; font-family: Inter, sans-serif; cursor: pointer"><span style="display: block; font-size: 20px; font-weight: 800">{{k.t}}</span><span style="display: block; margin-top: 3px; font-size: 15px; font-weight: 500">{{k.d}}</span></button></sc-for></div></div>
+<div style="display: flex; flex-direction: column; gap: 12px"><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; font-size: 14px; text-align: center">Never recorded. Your phone number stays private.</p><a href="AppCallIn.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Ask Theo</span></a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 0 }; }
+renderVals() {
+const K = [['Voice call', 'Good for a first hello'], ['Video call', 'Your camera starts off']]; return { k: K.map((x, i) => { const on = this.state.i === i; return { t: x[0], d: x[1], on, bg: on ? '#ffc233' : '#1f190f', col: on ? '#241a05' : '#fff3d6', line: on ? '#ffc233' : '#453619', tap: () => this.setState({ i }) }; }) };
+}
+}
+</script>
+</body>
+</html>

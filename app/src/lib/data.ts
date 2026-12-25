@@ -1,0 +1,71 @@
+import { onlineManager, useQuery } from '@tanstack/react-query';
+import { useSyncExternalStore } from 'react';
+import type { StateName } from '@/empty/states';
+import { pickState } from '@/empty/pickState';
+import { cache } from './cache';
+import { supabase } from './supabase';
+
+type Reply<T> = { data: T | null; error: unknown };
+/** Turns a Supabase answer into data, or throws, so an error never looks like "nothing here" */
+export const got = async <T,>(q: PromiseLike<Reply<T>>): Promise<T> => { const { data, error } = await q; if (error) throw error; return data as T; };
+export const useOnline = () => useSyncExternalStore((f) => onlineManager.subscribe(f), () => onlineManager.isOnline(), () => true);
+export function useShow(q: { data: unknown; isPending: boolean; error: unknown }, empty: StateName, isEmpty?: boolean) { return pickState(q, { online: useOnline(), empty, isEmpty }); }
+
+// ---------- matches ----------
+export type Match = { id: string; other: string; reasons: string[]; expires_at: string; my_answer: boolean | null; mutual: boolean; name: string; faculty: string; year: string };
+export async function loadMatches() {
+  const [rows, released] = await Promise.all([got(supabase.rpc('my_matches')) as Promise<Match[]>, got(supabase.rpc('released')) as Promise<boolean>]);
+  const people = rows.length ? await got(supabase.from('profiles').select('id, first_name, faculty, year').in('id', rows.map((x) => x.other)).limit(20)) : [];
+  return { released, matches: rows.flatMap((x) => { const p = people.find((q) => q.id === x.other); return p ? [{ ...x, name: p.first_name as string, faculty: p.faculty as string, year: p.year as string }] : []; }) };
+}
+export function useMatches() {
+  const q = useQuery({ queryKey: ['matches'], queryFn: loadMatches });
+  return { q, matches: q.data?.matches ?? null, released: q.data?.released ?? false, error: q.error, load: async () => { await cache.refetchQueries({ queryKey: ['matches'] }); } };
+}
+export const useMatch = (id?: string) => { const m = useMatches(); return { ...m, match: m.matches?.find((x) => x.id === id) }; };
+
+// ---------- one person ----------
+export type Prompt = { slot: number; question: string; answer: string; voice_path: string | null };
+export type Photo = { slot: number; path: string; blur_path: string };
+export async function loadPerson(who: string) {
+  const [prompts, photos, read, songs] = await Promise.all([
+    got(supabase.from('prompts').select('slot, question, answer, voice_path').eq('user_id', who).order('slot').limit(3)) as Promise<Prompt[]>,
+    got(supabase.from('photos').select('slot, path, blur_path').eq('user_id', who).order('slot').limit(3)) as Promise<Photo[]>,
+    got(supabase.from('prompt_reads').select('count').eq('owner', who).maybeSingle()) as Promise<{ count: number } | null>,
+    got(supabase.from('profile_songs').select('song').eq('user_id', who).order('slot').limit(3)),
+  ]);
+  return { prompts, photos, read: read?.count ?? 0, songs: songs.map((x) => x.song as string) };
+}
+export const personKey = (who: string) => ['person', who] as const;
+export const usePerson = (who?: string) => useQuery({ queryKey: personKey(who ?? ''), queryFn: () => loadPerson(who!), enabled: !!who });
+
+// ---------- chats and alerts ----------
+export type Chat = { match_id: string; kind: string; body: string; mine: boolean; at: string; unread: boolean };
+export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: () => got(supabase.rpc('my_chat_list')) as Promise<Chat[]> });
+export type Alert = { id: number; kind: 'match' | 'mutual' | 'message' | 'plan' | 'heart' | 'game' | 'call' | 'events'; match_id: string | null; created_at: string; seen_at: string | null };
+export const useAlerts = () => useQuery({ queryKey: ['alerts'], queryFn: () => got(supabase.from('alerts').select('id, kind, match_id, created_at, seen_at').order('created_at', { ascending: false }).limit(50)) as Promise<Alert[]> });
+
+// ---------- events, the same for everyone ----------
+export type Event = { id: string; title: string; place: string; starts_at: string; link: string | null; about: string | null; spot: string | null; rules: string | null; posted_by: string | null; free: boolean };
+export const loadEvents = () => got(supabase.from('events').select('id, title, place, starts_at, link, about, spot, rules, posted_by, free').gte('starts_at', new Date(Date.now() - 3 * 3600000).toISOString()).order('starts_at').limit(50)) as Promise<Event[]>;
+export const useEvents = () => useQuery({ queryKey: ['events'], queryFn: loadEvents });
+export const useSaved = () => useQuery({ queryKey: ['saved'], queryFn: async () => (await got(supabase.from('saved_events').select('event_id').limit(200))).map((x) => x.event_id as string) });
+
+// ---------- how much of my profile is done ----------
+export const useCounts = (uid: string | null) => useQuery({ queryKey: ['mine', uid], enabled: !!uid, queryFn: async () => {
+  const n = async (table: string) => { const { count, error } = await supabase.from(table).select('user_id', { count: 'exact', head: true }).eq('user_id', uid!); if (error) throw error; return count ?? 0; };
+  const [prompts, answers, songs] = await Promise.all([n('prompts'), n('answers'), n('profile_songs')]);
+  return { prompts, answers, songs };
+} });
+
+// ---------- dates you both said yes to ----------
+export type Plan = { at: Date; idea: string; place: string };
+/** The other phone wrote this, so nothing in it is trusted */
+export function readPlan(body: string): Plan | null {
+  try {
+    const x = JSON.parse(body), at = new Date(x.at);
+    return typeof x.idea === 'string' && typeof x.place === 'string' && !isNaN(+at) ? { at, idea: x.idea.slice(0, 80), place: x.place.slice(0, 80) } : null;
+  } catch { return null; }
+}
+export const usePlans = () => useQuery({ queryKey: ['plans'], queryFn: async () => (await got(supabase.from('messages').select('id, match_id, body').eq('kind', 'plan').eq('hearted', true).order('id', { ascending: false }).limit(30)))
+  .flatMap((m) => { const p = readPlan(m.body as string); return p && +p.at > Date.now() - 6 * 3600000 ? [{ ...p, id: m.id as number, match: m.match_id as string }] : []; }).sort((a, b) => +a.at - +b.at) });

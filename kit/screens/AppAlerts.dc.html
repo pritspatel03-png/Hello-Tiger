@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Alerts inbox</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppHome.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">Alerts</span><a href="AppNotify.dc.html" style="min-height: 46px; padding: 0 6px; display: flex; align-items: center; font-size: 16px; font-weight: 700; color: #ffc233; text-decoration: none">Settings</a></div><div style="height: 14px"></div><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 52px; line-height: 1.08; text-wrap: balance; ">{{h}}</h1>
+<div style="position: relative; height: {{hh}}; margin-top: 24px; transition: height .5s cubic-bezier(.2,.9,.3,1)"><sc-for list="{{a}}" as="a" hint-placeholder-count="3"><a href="{{a.to}}" onClick="{{a.tap}}" style="position: absolute; left: 0; right: 0; top: 0; height: 94px; box-sizing: border-box; padding: 0 16px; border-radius: 26px; border: 2px solid #453619; background: {{a.bg}}; color: {{a.col}}; display: flex; align-items: center; gap: 14px; text-decoration: none; z-index: {{a.z}}; opacity: {{a.o}}; transform: {{a.tf}}; transition: transform .55s cubic-bezier(.25,1.2,.4,1), opacity .3s; transition-delay: {{a.dl}}"><span style="width: 48px; height: 48px; flex: none; border-radius: 16px; background: #241a05; color: #ffc233; font: 400 22px Anton, sans-serif; display: grid; place-items: center">{{a.i}}</span><span style="min-width: 0"><span style="display: block; font-size: 17px; font-weight: 800">{{a.t}}</span><span style="display: block; margin-top: 2px; font-size: 15px; line-height: 1.35">{{a.s}}</span></span></a></sc-for></div>
+<div style="margin-top: 14px; display: flex; gap: 10px"><button type="button" onClick="{{tog}}" style="height: 52px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: transparent; color: #fff3d6; border: 2px solid #6b5630; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; flex: 1"><span>{{b}}</span></button></div><p style="margin: auto 0 0; font-size: 14px; line-height: 1.5; color: #cdb98e">On your lock screen these only say “New message”.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { o: false }; }
+renderVals() {
+const o = this.state.o, A = [['Theo hearted your message', 'Only if you can skate', 'T', 'AppChat'], ['Your turn', 'This or that with Theo', '5', 'AppThisThat'], ['Theo shared free times', 'You both have Friday night', '19', 'AppTogether'], ['Trivia night is tomorrow', 'Grawood, 8 PM. Sample event.', '16', 'AppEvent']]; return { h: o ? 'All caught up?' : 'Four new things', b: o ? 'Stack them' : 'See all', tog: () => this.setState({ o: !o }), hh: (o ? 94 * 4 + 30 : 124) + 'px', a: A.map((x, i) => ({ t: x[0], s: x[1], i: x[2], to: x[3] + '.dc.html', z: 9 - i, bg: i ? '#2a2114' : '#ffc233', col: i ? '#fff3d6' : '#241a05', o: o || i < 3 ? 1 : 0, dl: (o ? i : 3 - i) * 0.035 + 's', tf: o ? 'translateY(' + i * 104 + 'px)' : 'translateY(' + i * 14 + 'px) scale(' + (1 - i * 0.055) + ')', tap: (e) => { if (!o) { e.preventDefault(); this.setState({ o: true }); } } })) };
+}
+}
+</script>
+</body>
+</html>

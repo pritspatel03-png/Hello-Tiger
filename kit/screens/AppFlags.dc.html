@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game: flag it</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 0; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="padding: 58px 22px 0"><div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppGamesAll.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">Flag it</span></div></div>
+<div style="flex: 1; padding: 0 22px; display: flex; flex-direction: column; justify-content: center"><div style="font-size: 17px; font-weight: 700; color: #cdb98e">{{n}} of 4. Someone who…</div><div aria-live="polite" style="margin-top: 12px; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 54px; line-height: 1.1; text-wrap: balance">{{q}}</div><div style="margin-top: 22px; min-height: 60px; font-size: 19px; line-height: 1.45; font-weight: 700; color: #ffc233">{{say}}</div></div>
+<div style="flex: none; height: 300px; display: grid; grid-template-columns: 1fr 1fr"><sc-for list="{{f}}" as="f" hint-placeholder-count="2"><button type="button" aria-pressed="{{f.on}}" onClick="{{f.tap}}" style="border: 0; background: {{f.bg}}; color: {{f.col}}; opacity: {{f.o}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer"><svg aria-hidden="true" width="84" height="84" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6 4.5c4-2 8 2 12.5 0l-1.8 4.8 1.8 4.7c-4.5 2-8.5-2-12.5 0z" fill="currentColor" fill-opacity=".24" stroke="none"></path><path d="M6 4.5c4-2 8 2 12.5 0l-1.8 4.8 1.8 4.7c-4.5 2-8.5-2-12.5 0z"></path><path d="M6 3.5V21"></path><path d="M10.5 4.3l-.5 4M14 5l-.4 3.5"></path></svg><span style="font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 34px">{{f.t}}</span></button></sc-for></div>
+<div style="flex: none; padding: 14px 22px 26px"><button type="button" onClick="{{next}}" style="width: 100%; height: 58px; border: 0; border-radius: 18px; background: {{nb}}; color: {{nc}}; font: 800 17px Inter, sans-serif; cursor: pointer">{{nt}}</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 0, k: null }; }
+renderVals() {
+const Q = [['claps when the plane lands', 0], ['reheats fish in the shared microwave', 1], ['texts “home safe”', 0], ['studies with music out loud', 1]]; const s = this.state, d = s.k !== null, last = s.i === 3; return { n: s.i + 1, q: Q[s.i][0], say: !d ? 'Theo picked already.' : s.k === Q[s.i][1] ? 'Theo said the same. Suspicious.' : 'Theo disagrees. Discuss.', f: ['Green', 'Red'].map((t, k) => ({ t, on: s.k === k, bg: k ? '#e4572e' : '#1f5c4d', col: k ? '#1c0a03' : '#fff6dd', o: d && s.k !== k ? 0.35 : 1, tap: () => { if (!d) this.setState({ k }); } })), nb: d ? '#ffc233' : '#2a2114', nc: d ? '#241a05' : '#cdb98e', nt: last && d ? 'Play again' : 'Next one', next: () => { if (d) this.setState({ i: last ? 0 : s.i + 1, k: null }); } };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fake call</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #0b0a08; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px"><div style="font-size: 18px; color: #cdb98e">Incoming call</div><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 76px; line-height: 1.08; text-wrap: balance; ">Roommate</h1><p style="margin: 18px 0 0; max-width: 270px; font-size: 18px; line-height: 1.5">“Hey, I locked myself out again. Can you come home?”</p></div><div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px"><a href="AppCheckin.dc.html" style="height: 72px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: transparent; color: #fff3d6; border: 2px solid #6b5630; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Hang up</span></a><a href="AppCheckin.dc.html" style="height: 72px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #1f5c4d; color: #fff6dd; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M6.2 4h2.6l1.7 4.2-2 1.6a11.5 11.5 0 0 0 5.7 5.7l1.6-2 4.2 1.7v2.6a2.2 2.2 0 0 1-2.4 2.2A15.6 15.6 0 0 1 4 6.4 2.2 2.2 0 0 1 6.2 4z" fill="currentColor" fill-opacity=".24" stroke="none"></path><path d="M6.2 4h2.6l1.7 4.2-2 1.6a11.5 11.5 0 0 0 5.7 5.7l1.6-2 4.2 1.7v2.6a2.2 2.2 0 0 1-2.4 2.2A15.6 15.6 0 0 1 4 6.4 2.2 2.2 0 0 1 6.2 4z"></path><path d="M17 9.9c-1.9 -1.4 -3.6 -2.6 -3.6 -4.4a1.9 1.9 0 0 1 3.6 -0.7a1.9 1.9 0 0 1 3.6 0.7c0 1.8 -1.7 3 -3.6 4.4z" fill="currentColor" stroke="none"></path></svg><span>Answer</span></a></div><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; font-size: 14px; text-align: center; margin-top: 16px">This rings like a normal call. Nobody will know.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

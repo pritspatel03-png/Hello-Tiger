@@ -1,0 +1,41 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { forgetPhone } from './checkin';
+import { getAccess, onLogin } from './login';
+import { supabase } from './supabase';
+
+export type Me = {
+  uid: string; first_name: string; faculty: string; year: string; verified: boolean; status: 'active' | 'paused' | 'suspended' | 'banned';
+  gender: string | null; wants: string[]; hoping_for: string | null; contact: string | null; free_slots: number[]; birth_date: string | null; alerts: string[];
+} | null;
+type State = { loading: boolean; uid: string | null; me: Me; onboarded: boolean; error: unknown; refresh: () => Promise<void> };
+
+const Ctx = createContext<State>(null!);
+export const useMe = () => useContext(Ctx);
+
+export async function loadMe(uid: string): Promise<Me> {
+  const [p, d] = await Promise.all([
+    supabase.from('profiles').select('first_name, faculty, year, verified, status').eq('id', uid).maybeSingle(),
+    supabase.from('private_details').select('gender, wants, hoping_for, contact, free_slots, birth_date, alerts').eq('user_id', uid).maybeSingle(),
+  ]);
+  if (p.error || d.error) throw p.error ?? d.error;
+  return p.data && d.data ? { uid, ...p.data, ...d.data } : null;
+}
+
+export function MeProvider({ children }: { children: ReactNode }) {
+  const [uid, setUid] = useState<string | null | undefined>(undefined), [offline, setOffline] = useState<unknown>(null), cache = useQueryClient();
+  const wake = useCallback(async () => { try { setOffline(null); if (!(await getAccess())) setUid(null); } catch (e) { setOffline(e); } }, []);
+  useEffect(() => {
+    // logged out: the plan reminder and the friend's number go too
+    const off = onLogin((id) => { setUid(id); if (!id) void forgetPhone(); });
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- find out once whether someone is logged in
+    void wake();
+    return off;
+  }, [wake]);
+  const q = useQuery({ queryKey: ['me', uid], queryFn: () => loadMe(uid!), enabled: !!uid });
+  const refresh = useCallback(async () => { if (uid === undefined) return wake(); await cache.refetchQueries({ queryKey: ['me', uid] }); }, [cache, uid, wake]);
+  const me = q.data ?? null, error = uid === undefined ? offline : q.data === undefined ? q.error : null;
+  // setup is finished once the last step, free times, is saved
+  const value = useMemo(() => ({ loading: !error && (uid === undefined || (!!uid && q.data === undefined)), uid: uid ?? null, me, onboarded: !!me?.free_slots.length, error, refresh }), [error, uid, q.data, me, refresh]);
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

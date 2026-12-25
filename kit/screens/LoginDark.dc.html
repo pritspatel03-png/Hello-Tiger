@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Log in, dark</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#ffc233}a:hover{color:#fff3d6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; padding: 64px 24px 32px; display: flex; flex-direction: column; overflow: hidden">
+<div style="font-family: Anton, 'Arial Narrow', sans-serif; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase">Hello Tiger</div>
+<div aria-hidden="true" style="height: 18px; margin: 28px 0 32px; border-radius: 9px; border: 2px solid #ffc233; background: repeating-linear-gradient(-55deg, #241a05 0 14px, #f2a007 14px 28px)"></div>
+<h1 style="margin: 0 0 16px; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; font-size: 58px; line-height: 1.04; text-transform: uppercase">Welcome<br>in, <span style="color: #ffc233">Tiger.</span></h1>
+<p style="margin: 0 0 32px; font-size: 17px; line-height: 1.5; color: #cdb98e">Enter your Dal username. We’ll email you a 6-digit code, so there’s no password to remember.</p>
+<label for="dal-user" style="font-size: 15px; font-weight: 800; margin-bottom: 8px">Dal username</label>
+<div style="display: flex; align-items: center; height: 62px; box-sizing: border-box; border: 2px solid #ffc233; border-radius: 16px; background: #241d10; overflow: hidden">
+<input id="dal-user" type="text" autocomplete="username" placeholder="ab123456" style="flex: 1; min-width: 0; height: 58px; box-sizing: border-box; border: 0; background: transparent; padding: 0 0 0 18px; font: 500 18px Inter, sans-serif; color: #fff3d6">
+<span style="padding: 0 18px 0 8px; font-size: 18px; font-weight: 800; color: #ffc233">@dal.ca</span>
+</div>
+<a href="Quiz.dc.html" style="margin-top: 20px; display: flex; align-items: center; justify-content: center; height: 62px; box-sizing: border-box; border: 2px solid #241a05; border-radius: 16px; background: #f2a007; box-shadow: 5px 5px 0 #7a4c00; color: #241a05; font-size: 18px; font-weight: 800; text-decoration: none">Email me a code</a>
+<p style="margin: 28px 0 0; font-size: 15px; line-height: 1.5; color: #cdb98e">For Dalhousie students aged 18 or older.</p>
+<p style="margin: auto 0 0; font-size: 13px; line-height: 1.5; color: #cdb98e">Independent student project. Not affiliated with, endorsed by, or operated by Dalhousie University.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

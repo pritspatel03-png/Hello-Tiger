@@ -1,0 +1,48 @@
+@font-face { font-family: Anton; src: url(/campus/fonts/anton-1.woff2) format('woff2'); font-display: swap; }
+@font-face { font-family: Inter; font-weight: 400 800; src: url(/campus/fonts/inter-1.woff2) format('woff2'); font-display: swap; }
+:root { --night: #14110a; --card: #1f190f; --raised: #2a2114; --line: #453619; --edge: #6b5630; --cream: #fff3d6; --sand: #cdb98e; --gold: #ffc233; --ink: #241a05; --ember: #e4572e; --pine: #1f5c4d; }
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--night); color: var(--cream); font: 16px/1.5 Inter, system-ui, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { margin: 0; font: 400 46px/1.08 Anton, 'Arial Narrow', sans-serif; text-transform: uppercase; text-wrap: balance; }
+h2 { font-size: 20px; line-height: 1.2; font-weight: 800; }
+a { color: var(--gold); }
+:focus-visible { outline: 3px solid var(--cream); outline-offset: 2px; }
+label { display: block; margin-bottom: 14px; font-size: 15px; font-weight: 700; }
+input, textarea { display: block; width: 100%; margin-top: 6px; min-height: 54px; padding: 12px 16px; border-radius: 17px; border: 2px solid var(--line); background: var(--night); color: var(--cream); font: 700 16px Inter, sans-serif; }
+textarea { height: 92px; font-weight: 500; resize: none; }
+button { min-height: 58px; padding: 0 20px; border: 0; border-radius: 18px; background: var(--gold); color: var(--ink); font: 800 17px Inter, sans-serif; cursor: pointer; }
+button.plain { background: transparent; color: var(--cream); border: 2px solid var(--edge); }
+button.danger { background: transparent; color: #ff9d7a; border: 2px solid #7a3b26; }
+button.small { min-height: 46px; padding: 0 16px; border-radius: 15px; font-size: 15px; }
+button:disabled { opacity: .5; cursor: default; }
+.err { color: #ff9b7a; }
+
+.admin { min-height: 100vh; display: flex; }
+.admin > nav { flex: 0 0 216px; padding: 28px 16px; border-right: 2px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+.admin .mark { padding: 0 12px 20px; font: 400 26px Anton, sans-serif; text-transform: uppercase; } .admin .mark span { color: var(--gold); }
+.admin > nav button { min-height: 46px; padding: 0 12px; border-radius: 14px; background: transparent; color: var(--cream); font: 700 16px Inter, sans-serif; text-align: left; }
+.admin > nav button[aria-current] { background: var(--gold); color: var(--ink); }
+.admin > nav p { margin: auto 0 0; padding: 0 12px; font-size: 14px; color: var(--sand); }
+.admin main { flex: 1; max-width: none; margin: 0; padding: 32px 36px 40px; }
+.admin .soft { color: var(--sand); }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 22px; }
+.tiles button { height: auto; padding: 20px 22px; border-radius: 26px; background: var(--raised); color: var(--cream); text-align: left; font-weight: 400; } .tiles button.hot { background: var(--ember); color: #1c0a03; }
+.tiles b { display: block; font: 400 72px/1.05 Anton, sans-serif; } .tiles strong { display: block; font-size: 18px; } .tiles span { font-size: 15px; }
+.bar { display: grid; grid-template-columns: 220px minmax(0, 1fr) 60px; gap: 16px; align-items: center; margin-top: 10px; font-weight: 600; } .bar i { height: 34px; border-radius: 10px; background: var(--card); overflow: hidden; } .bar i i { display: block; background: #8a6a2a; } .bar b { text-align: right; font-variant-numeric: tabular-nums; }
+.split { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 24px; margin-top: 22px; align-items: start; } .split.events { grid-template-columns: minmax(0, 1fr) 400px; } .split.half { grid-template-columns: 1fr 1fr; align-items: stretch; }
+.pick { display: flex; flex-direction: column; gap: 10px; } .pick button { height: auto; padding: 16px 18px; border: 2px solid var(--line); border-radius: 22px; background: transparent; color: var(--cream); text-align: left; } .pick button[aria-pressed=true] { border-color: var(--gold); background: var(--raised); } .pick span { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 14px; color: var(--sand); }
+.box { padding: 26px 28px; border-radius: 30px; background: var(--card); } .box > h2 { margin: 0 0 12px; font: 400 36px/1.1 Anton, sans-serif; text-transform: uppercase; } .box.line { background: transparent; border: 2px solid var(--line); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.faces { display: grid; grid-template-columns: 1fr 1fr 230px; gap: 24px; margin-top: 24px; } .faces figure { margin: 0; } .faces img { width: 100%; height: 420px; object-fit: cover; border-radius: 30px; background: var(--raised); } .faces figcaption { margin-top: 12px; font-weight: 700; } .faces > div { display: flex; flex-direction: column; gap: 10px; } .faces .n { font: 400 64px/1.05 Anton, sans-serif; color: var(--gold); }
+.line-item { display: grid; grid-template-columns: 62px 1fr auto; gap: 16px; align-items: center; min-height: 80px; border-top: 2px solid var(--line); } .line-item > b { font: 400 34px/1 Anton, sans-serif; color: var(--gold); } .line-item strong { display: block; font-size: 18px; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 28px 0 0; padding: 0; list-style: none; } .steps li { min-height: 132px; padding: 20px; border-radius: 24px; background: var(--card); } .steps li.done { background: var(--pine); } .steps li.now { background: var(--gold); color: var(--ink); } .steps b { display: block; font: 400 34px Anton, sans-serif; } .steps strong { display: block; margin-top: 10px; font-size: 17px; }
+.count { display: flex; justify-content: space-between; padding: 11px 0; border-top: 2px solid var(--line); font-size: 17px; }
+.empty { display: grid; grid-template-columns: 470px minmax(0, 1fr); align-items: center; min-height: 560px; margin-top: 22px; border-radius: 34px; overflow: hidden; background: var(--card); } .empty img { width: 100%; height: 560px; object-fit: cover; object-position: 50% 100%; border-radius: 34px; } .empty div { padding: 0 44px; } .empty h2 { margin: 0; font: 400 60px/1.08 Anton, sans-serif; text-transform: uppercase; } .empty p { margin: 14px 0 26px; font-size: 18px; }
+@media (max-width: 1000px) { .admin { flex-direction: column; } .admin > nav { flex: none; flex-direction: row; overflow-x: auto; border: 0; padding: 14px; } .admin .mark, .admin > nav p { display: none; } .admin > nav button { white-space: nowrap; } .admin main { padding: 16px 18px 40px; } .split, .split.events, .split.half, .faces, .empty { grid-template-columns: minmax(0, 1fr); } .steps, .tiles { grid-template-columns: 1fr 1fr; } }
+
+.call { position: fixed; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 58px 22px 26px; background: var(--night); text-align: center; }
+.call video.them { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .call video.self { position: absolute; top: 120px; right: 22px; width: 112px; height: 152px; object-fit: cover; border: 4px solid var(--night); border-radius: 28px; transform: scaleX(-1); }
+.call header, .call footer { position: relative; } .call header { display: flex; justify-content: space-between; align-items: center; } .call .time { font: 400 24px Anton, sans-serif; color: var(--gold); } .call .sq { min-height: 46px; padding: 0 14px; border-radius: 15px; background: var(--night); color: var(--cream); border: 2px solid var(--line); font-size: 14px; }
+.call section img { width: 176px; height: 176px; border-radius: 60px; object-fit: cover; } .call section h1 { margin-top: 20px; font-size: 60px; } .call section p { color: var(--sand); }
+.call footer { padding: 18px; border-radius: 34px; background: var(--night); } .call footer div { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; } .call footer div button { min-height: 68px; border-radius: 24px; background: var(--raised); color: var(--cream); font-size: 15px; padding: 0 6px; } .call footer div button[aria-pressed=true] { background: var(--gold); color: var(--ink); } .call footer div .bad { background: var(--ember); color: #1c0a03; } .call small { display: block; margin-top: 10px; color: var(--sand); }

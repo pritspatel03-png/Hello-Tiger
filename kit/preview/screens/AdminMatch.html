@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Admin: match run</title>
+<meta name="viewport" content="width=device-width">
+<script src="../lib/react.production.min.js"></script>
+<script src="../lib/react-dom.production.min.js"></script>
+<script src="base.js"></script>
+<style>x-dc{display:block}html{overflow:hidden}body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc></x-dc>
+<template id="look">
+<helmet>
+
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="min-height: 820px; box-sizing: border-box; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex"><nav aria-label="Admin" style="flex: 0 0 216px; box-sizing: border-box; padding: 28px 16px; border-right: 2px solid #453619; display: flex; flex-direction: column; gap: 4px"><div style="font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 26px; padding: 0 12px 20px">Hello <span style="color: #ffc233">Tiger</span></div><a href="AdminHome.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Today</a><a href="AdminReports.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Reports</a><a href="AdminVerify.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Selfie checks</a><a href="AdminMatch.dc.html" aria-current="page" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; background: #ffc233; color: #241a05">Match run</a><a href="AdminEvents.dc.html" style="height: 46px; display: flex; align-items: center; padding: 0 12px; border-radius: 14px; font-size: 16px; font-weight: 700; text-decoration: none; ">Events</a><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Users</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Quiz editor</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Messages out</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Data requests</button><button type="button" style="height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: transparent; color: #cdb98e; font: 600 16px Inter, sans-serif; text-align: left; cursor: pointer">Audit log</button><div style="margin-top: auto; padding: 0 12px; font-size: 14px; line-height: 1.45; color: #cdb98e">Two-step login on. Everything you do here is logged.</div></nav><main style="flex: 1; min-width: 0; padding: 32px 36px 40px"><div style="display: flex; justify-content: space-between; align-items: baseline"><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 46px; line-height: 1.08; text-wrap: balance; ">Nothing goes out by itself</h1><span style="font-size: 15px; color: #cdb98e">Sample data</span></div><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; max-width: 640px; margin-top: 10px">Practise the run as often as you like. Real matches only leave when you press release and type the date.</p>
+<ol style="margin: 28px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px"><sc-for list="{{st}}" as="s" hint-placeholder-count="4"><li style="padding: 20px; border-radius: 24px; background: {{s.bg}}; color: {{s.col}}; min-height: 132px; box-sizing: border-box"><span style="display: block; font: 400 34px Anton, sans-serif">{{s.n}}</span><span style="display: block; margin-top: 10px; font-size: 17px; font-weight: 800">{{s.t}}</span><span style="display: block; margin-top: 2px; font-size: 15px">{{s.d}}</span></li></sc-for></ol>
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 28px"><div style="padding: 24px; border-radius: 28px; background: #1f190f"><h2 style="margin: 0 0 12px; font-size: 20px; font-weight: 800">Last practice run</h2><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 2px solid #453619; font-size: 17px"><span>Got three matches</span><b style="font-variant-numeric: tabular-nums">171</b></div><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 2px solid #453619; font-size: 17px"><span>Got one or two</span><b style="font-variant-numeric: tabular-nums">49</b></div><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 2px solid #453619; font-size: 17px"><span>Got none</span><b style="font-variant-numeric: tabular-nums">16</b></div><div style="display: flex; justify-content: space-between; padding: 11px 0; border-top: 2px solid #453619; font-size: 17px"><span>Blocked pairs matched</span><b style="font-variant-numeric: tabular-nums">0</b></div></div><div style="padding: 24px; border-radius: 28px; border: 2px solid #453619; display: flex; flex-direction: column; gap: 14px"><h2 style="margin: 0; font-size: 20px; font-weight: 800">{{h}}</h2><p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; ">{{hd}}</p><sc-if value="{{rel}}" hint-placeholder-val="{{ false }}"><label style="font-size: 15px; font-weight: 700">Type Feb 11 to unlock<input value="{{d}}" onChange="{{type}}" style="display: block; width: 100%; height: 48px; box-sizing: border-box; margin-top: 6px; padding: 0 16px; border: 2px solid #453619; border-radius: 16px; background: #14110a; color: #fff3d6; font: 700 17px Inter, sans-serif"></label></sc-if><div style="margin-top: auto; display: flex; gap: 10px"><button type="button" onClick="{{go}}" style="height: 58px; padding: 0 24px; border: 0; border-radius: 18px; background: #ffc233; color: #241a05; font: 800 17px Inter, sans-serif; cursor: pointer">{{b}}</button><button type="button" onClick="{{reset}}" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: transparent; color: #fff3d6; border: 2px solid #6b5630; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>Start over</span></button></div></div></div></main></div>
+</template>
+<script>window.__C=(()=>{
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 1, d: '', out: false }; }
+renderVals() {
+const T = [['Close the quiz', 'Feb 10, 11:59 PM'], ['Practice run', 'No one is told'], ['You check it', 'Odd pairs and no-matches'], ['Release', 'Feb 11, 9:00 AM']]; const B = ['Close the quiz', 'Run a practice', 'Looks right', 'Release to everyone']; const H = ['The quiz is still open.', 'Safe to press. It changes nothing for students.', 'Read the pairs we flagged before you go on.', 'This emails everyone at once and can’t be undone.']; const s = this.state, i = s.i; return { rel: i === 3 && !s.out, d: s.d, type: (e) => this.setState({ d: e.target.value }), h: s.out ? 'Released' : T[i][0], hd: s.out ? 'Everyone can see their matches.' : H[i], b: s.out ? 'Done' : B[i], go: () => { if (i < 3) this.setState({ i: i + 1 }); else if (s.d.trim().toLowerCase() === 'feb 11') this.setState({ out: true }); }, reset: () => this.setState({ i: 0, d: '', out: false }), st: T.map((x, k) => ({ n: k + 1, t: x[0], d: x[1], bg: k === i ? '#ffc233' : k < i ? '#1f5c4d' : '#1f190f', col: k === i ? '#241a05' : '#fff3d6' })) };
+}
+}
+
+return Component})()</script>
+<script src="draw.js"></script>
+<script src="play.js"></script>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share with one person</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppCalendar.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">Share my week</span></div><div style="height: 14px"></div><h1 style="margin: 0; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 52px; line-height: 1.08; text-wrap: balance; ">Only <span style="color: #ffc233">Theo</span> sees this.</h1><div role="group" aria-label="What Theo sees" style="margin-top: 20px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 6px; border-radius: 22px; background: #1f190f"><sc-for list="{{m}}" as="m" hint-placeholder-count="3"><button type="button" aria-pressed="{{m.on}}" onClick="{{m.tap}}" style="border: 0; font-family: Inter, sans-serif; cursor: pointer; height: 50px; border-radius: 17px; background: {{m.bg}}; color: {{m.col}}; font-size: 15px; font-weight: 800">{{m.t}}</button></sc-for></div>
+<div style="margin: 20px 0 8px; font-size: 15px; font-weight: 700; color: #cdb98e">What it looks like to him</div><div style="padding: 16px; border-radius: 28px; background: #1f190f; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px"><sc-for list="{{d}}" as="d" hint-placeholder-count="5"><div style="display: flex; flex-direction: column; gap: 6px"><span style="text-align: center; font-size: 14px; font-weight: 800">{{d.t}}</span><sc-for list="{{d.s}}" as="s" hint-placeholder-count="4"><span style="height: 58px; box-sizing: border-box; padding: 6px 4px; border-radius: 13px; background: {{s.bg}}; color: {{s.col}}; font-size: 13px; line-height: 1.2; font-weight: 700; display: grid; place-items: center; text-align: center; transition: background-color .35s, color .35s">{{s.t}}</span></sc-for></div></sc-for></div>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #cdb98e; margin-top: 14px; font-size: 15px">{{say}}</p><div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px"><a href="AppTogether.dc.html" style="height: 58px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; "><span>{{b}}</span></a><p style="margin: 0; text-align: center; font-size: 14px; color: #cdb98e">Turns off by itself on Sunday. Stop any time.</p></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { m: 1 }; }
+renderVals() {
+const m = this.state.m, W = [['Mon', 'BBBF', ['CSCI', 'CSCI', 'Lab', '']], ['Tue', 'BFBF', ['Math', '', 'Work', '']], ['Wed', 'BBFF', ['CSCI', 'Tutor', '', '']], ['Thu', 'BFBB', ['Math', '', 'Work', 'Work']], ['Fri', 'FFFF', ['', '', '', '']]]; return { say: ['Theo sees nothing about your week.', 'Theo sees when you’re free. Busy is just busy.', 'Theo sees what your busy times are too.'][m], b: m ? 'See when you’re both free' : 'Keep it private', m: ['Nothing', 'Free times', 'Everything'].map((t, i) => ({ t, on: m === i, bg: m === i ? '#ffc233' : 'transparent', col: m === i ? '#241a05' : '#fff3d6', tap: () => this.setState({ m: i }) })), d: W.map(([t, a, n]) => ({ t, s: a.split('').map((k, i) => ({ t: !m ? '' : k === 'F' ? 'Free' : m === 2 ? n[i] : 'Busy', bg: !m ? '#14110a' : k === 'F' ? '#ffc233' : '#2a2114', col: m && k === 'F' ? '#241a05' : '#cdb98e' })) })) };
+}
+}
+</script>
+</body>
+</html>

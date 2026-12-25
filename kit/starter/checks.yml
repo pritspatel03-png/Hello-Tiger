@@ -1,0 +1,29 @@
+# .github/workflows/checks.yml: runs on every change
+name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4 # before launch, pin each action to a full commit hash
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - name: Attack test
+        working-directory: kit/starter
+        run: npm i --no-save --ignore-scripts @electric-sql/pglite && node attack.test.mjs
+  code:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix: { folder: [app, web] }
+    defaults:
+      run: { working-directory: '${{ matrix.folder }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: lts/* }
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit
+      - run: npm test --if-present
+      - run: npm audit --omit=dev --audit-level=high

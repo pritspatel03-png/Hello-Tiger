@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Calendar</title>
+<meta name="viewport" content="width=device-width">
+<script src="../lib/react.production.min.js"></script>
+<script src="../lib/react-dom.production.min.js"></script>
+<script src="base.js"></script>
+<style>x-dc{display:block}html{overflow:hidden}body{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap">
+</head>
+<body>
+<x-dc></x-dc>
+<template id="look">
+<helmet>
+
+<style>
+body{margin:0}
+a{color:#fff3d6}a:hover{color:#ffc233}
+::placeholder{color:#a8976c;opacity:1}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}}
+@keyframes popin{from{opacity:0;transform:scale(.5)}}
+@keyframes draw{from{stroke-dashoffset:24}}
+h1{animation:rise .5s cubic-bezier(.2,.9,.3,1) backwards}
+a,button{transition:transform .18s cubic-bezier(.3,1.6,.5,1),background-color .22s,color .22s,border-color .22s,opacity .22s}
+a:active,button:active{transform:scale(.96)}
+@keyframes tabon{0%{transform:scale(.6)}45%{transform:scale(1.18) rotate(-7deg)}70%{transform:rotate(5deg)}}
+.tabon{animation:tabon .55s cubic-bezier(.3,1.6,.5,1)}
+.pop{animation:popin .45s cubic-bezier(.3,1.6,.5,1) backwards}
+.draw path{stroke-dasharray:24;animation:draw .5s .28s cubic-bezier(.5,0,.2,1) backwards}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; box-sizing: border-box; padding: 58px 22px 26px; background: #14110a; color: #fff3d6; font-family: Inter, system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 46px"><a href="AppEvents.dc.html" aria-label="Back" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M14.5 5L8 12l6.5 7"></path></svg></a><span style="flex: 1; font-size: 17px; font-weight: 700">February</span><a href="AppAddEvent.dc.html" aria-label="Add to my calendar" style="width: 46px; height: 46px; box-sizing: border-box; flex: none; border-radius: 15px; border: 2px solid #453619; background: transparent; color: #fff3d6; display: grid; place-items: center; padding: 0; cursor: pointer; "><svg aria-hidden="true" width="21.16" height="21.16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M12 5v14M5 12h14"></path></svg></a></div><div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 20px; text-align: center; font-size: 13px; font-weight: 700; color: #cdb98e"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div><div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-top: 8px"><span></span><sc-for list="{{d}}" as="d" hint-placeholder-count="28"><button type="button" aria-label="{{d.label}}" aria-pressed="{{d.on}}" onClick="{{d.tap}}" style="height: 48px; padding: 0; border: 2px solid {{d.line}}; border-radius: 15px; background: {{d.bg}}; color: {{d.col}}; font: 700 16px Inter, sans-serif; cursor: pointer">{{d.n}}</button></sc-for></div><h2 style="margin: 20px 0 10px; font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; text-transform: uppercase; font-size: 34px">{{h}}</h2><div style="padding: 20px; border-radius: 26px; background: #1f190f"><div style="font-size: 20px; font-weight: 800">{{t}}</div><div style="margin-top: 4px; font-size: 16px; line-height: 1.45; color: #cdb98e">{{s}}</div></div><div style="margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 10px"><a href="AppShareCal.dc.html" style="height: 54px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: #ffc233; color: #241a05; border: 0; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; padding: 0 8px"><span>Share with Theo</span></a><a href="AppConnectCal.dc.html" style="height: 54px; box-sizing: border-box; padding: 0 20px; border-radius: 18px; background: transparent; color: #fff3d6; border: 2px solid #6b5630; font: 800 17px Inter, sans-serif; display: flex; align-items: center; justify-content: center; gap: 10px; text-decoration: none; cursor: pointer; padding: 0 8px"><span>Connect mine</span></a></div><div style="margin-top: 18px; display: flex; gap: 18px; font-size: 14px; font-weight: 600"><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 5px; background: #ffc233"></span>Match day</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 5px; background: #1f5c4d"></span>Date</span><span style="display: flex; align-items: center; gap: 8px"><span style="width: 16px; height: 16px; border-radius: 5px; background: #2a2114; border: 2px solid #8a6a2a; box-sizing: border-box"></span>Event</span></div>
+</div>
+</template>
+<script>window.__C=(()=>{
+class Component extends DCLogic {
+constructor(props) { super(props); this.state = { i: 19 }; }
+renderVals() {
+const X = { 10: ['Quiz closes', 'Last day to change your answers', 'e'], 11: ['Match day', '9:00 AM. Everyone at once.', 'm'], 15: ['Study break starts', 'No classes until the 22nd', 'e'], 16: ['Trivia night', 'Grawood, 8 PM. Sample event.', 'e'], 19: ['Skating with Theo', '7:00 PM at the Oval. Check-in at 8:30.', 'd'] }; const W = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']; const i = this.state.i, x = X[i] || ['Nothing yet', 'A good day to ask someone out.']; return { h: W[i % 7] + ', Feb ' + i, t: x[0], s: x[1], d: Array.from({ length: 28 }, (_, k) => { const n = k + 1, e = X[n] && X[n][2], on = n === i; return { n, on, label: 'February ' + n, bg: e === 'm' ? '#ffc233' : e === 'd' ? '#1f5c4d' : e ? '#2a2114' : 'transparent', col: e === 'm' ? '#241a05' : '#fff3d6', line: on ? '#fff3d6' : e === 'e' ? '#8a6a2a' : 'transparent', tap: () => this.setState({ i: n }) }; }) };
+}
+}
+
+return Component})()</script>
+<script src="draw.js"></script>
+<script src="play.js"></script>
+</body>
+</html>
