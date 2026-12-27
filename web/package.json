@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node lib/match.test.ts && node lib/ics.test.ts"
+    "test": "node lib/match.test.ts && node lib/ics.test.ts && node lib/emails.test.ts"
   },
   "dependencies": {
     "@daily-co/daily-js": "^0.96.0",

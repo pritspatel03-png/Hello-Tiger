@@ -1,4 +1,4 @@
-import { asStudent, email, mailer, no, push, student } from '@/lib/server';
+import { asStudent, email, mailer, need, no, push, student } from '@/lib/server';
 
 export const maxDuration = 300;
 // Sends "Your matches are here" to phones, then by email. The database only hands out either list to an admin with two-step login.
@@ -15,7 +15,7 @@ export async function POST(req: Request) {
   if (process.env.SMTP_PASS) {
     const via = mailer(true);
     for (let i = 0; i < emails.length; i += 5) {
-      const went = (await Promise.all(emails.slice(i, i + 5).map((to) => email(to, 'Your matches are here', 'Open Hello Tiger to see them. They last 48 hours.\n\nPassing is silent. Nobody is told.', via)))).filter(Boolean).length;
+      const went = (await Promise.all(emails.slice(i, i + 5).map((to) => email(to, 'matches', { link: need('NEXT_PUBLIC_SITE_URL') }, via)))).filter(Boolean).length;
       if (!went) break; // the day's limit is used up, or the server is down
       emailed += went;
     }

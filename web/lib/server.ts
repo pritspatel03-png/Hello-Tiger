@@ -2,9 +2,9 @@ import 'server-only';
 import { createPublicKey, verify } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import { createTransport } from 'nodemailer';
+import { email as write } from './emails';
 
 export const need = (n: string) => { const v = process.env[n]; if (!v) throw new Error('Missing ' + n); return v; };
-export const DISCLAIMER = 'Independent student project. Not affiliated with, endorsed by, or operated by Dalhousie University.';
 const dev = process.env.NODE_ENV !== 'production';
 
 /** The secret key skips every database rule. Only where no student login could do the job. */
@@ -23,10 +23,12 @@ export const mailer = (pool = false) => createTransport({
   pool, host: process.env.SMTP_HOST || 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 10_000, socketTimeout: 20_000,
   auth: { user: need('SMTP_USER'), pass: need('SMTP_PASS') },
 } as Parameters<typeof createTransport>[0]);
-export async function email(to: string, subject: string, text: string, via?: ReturnType<typeof mailer>) {
+/** Sends one of the emails in emails.ts. True if the mail server took it. */
+export async function email(to: string, kind: Parameters<typeof write>[0], fill: Omit<Parameters<typeof write>[1], 'site'>, via?: ReturnType<typeof mailer>) {
+  const { subject, html, text } = write(kind, { site: need('NEXT_PUBLIC_SITE_URL'), ...fill });
   if (dev && !process.env.SMTP_PASS) { console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`); return true; }
   try {
-    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, text: `${text}\n\n${DISCLAIMER}` });
+    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, html, text });
     return true;
   } catch (e) { console.error('email failed', (e as { code?: string }).code ?? 'unknown'); return false; } // the full error can hold an address
 }
