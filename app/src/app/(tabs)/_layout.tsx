@@ -6,8 +6,7 @@ import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCheckin } from '@/lib/checkin';
 import { warm } from '@/lib/cache';
-import { got, loadMatches, type Chat } from '@/lib/data';
-import { supabase } from '@/lib/supabase';
+import { loadChats, loadMatches } from '@/lib/data';
 import { c, font, Icon, InTab, type IconName } from '@/lib/ui';
 
 const TABS: [string, string, IconName][] = [['home', 'Home', 'home'], ['matches', 'Matches', 'heart'], ['chat', 'Chat', 'chat'], ['dates', 'Dates', 'cal'], ['you', 'You', 'you']];
@@ -23,7 +22,7 @@ export default function Layout() {
     void look();
     const sub = AppState.addEventListener('change', (s) => { if (s === 'active') void look(); });
     // the next two tabs people open are ready before they tap
-    const t = setTimeout(() => { warm(['matches'], loadMatches); warm(['chats'], () => got(supabase.rpc('my_chat_list')) as Promise<Chat[]>); }, 1500);
+    const t = setTimeout(() => { warm(['matches'], loadMatches); warm(['chats'], loadChats); }, 1500);
     return () => { sub.remove(); clearTimeout(t); };
   }, [router]);
   return (

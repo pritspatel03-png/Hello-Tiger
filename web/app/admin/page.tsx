@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { QRCodeSVG } from 'qrcode.react';
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { match, type Student } from '@/lib/match';
+import { loadReports, type Report } from '@/lib/reports';
 
 // Every read and write here is a database function that checks the admins table and two-step login itself.
 // The short key is kept in memory only: close or reload the tab and you're out.
@@ -21,7 +22,6 @@ const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL ?? 'http://localhos
 type Stats = Record<'people' | 'verified' | 'selfies' | 'reports' | 'interest' | 'waiting' | 'released', number>;
 type Day = { steps: number[]; form: Record<'yes' | 'maybe' | 'confirmed' | 'iphone' | 'android', number>; no: number; events: number; oldest_report: string | null };
 type Selfie = { user_id: string; first_name: string; path: string; pose: string; photo: string | null; urls?: string[] };
-type Report = { id: string; about_name: string | null; reason: string; details: string | null; messages: { kind: string; body: string; url?: string }[]; created_at: string };
 type Event = { id: string; title: string; place: string; starts_at: string; link: string | null; approved_at: string | null };
 type Feedback = { outcome: string; note: string | null };
 type Log = { action: string; reason: string; created_at: string };
@@ -71,11 +71,7 @@ export default function Admin() {
       if (rows[0]) rows[0].urls = [await signed('selfies', rows[0].path), rows[0].photo ? await signed('photos', rows[0].photo) : ''].map((u) => u ?? ''); // one person at a time, links last a minute
       setSelfies(rows);
     }
-    if (tab === 'Reports') {
-      const rows = await call<Report[]>('admin_reports');
-      for (const r of rows) for (const m of r.messages) if (m.kind === 'voice') m.url = await signed('voice', m.body.split(' ')[0]);
-      setReports(rows); setOpen(0);
-    }
+    if (tab === 'Reports') { setReports(await loadReports(db)); setOpen(0); }
     if (tab === 'Events') setEvents(await call<Event[]>('admin_events'));
     if (tab === 'Audit log') setLog(await call<Log[]>('admin_history'));
     setLoaded(tab);

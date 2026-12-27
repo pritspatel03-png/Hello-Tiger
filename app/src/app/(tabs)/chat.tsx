@@ -1,4 +1,4 @@
-import { useQueries } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -6,11 +6,10 @@ import Animated from 'react-native-reanimated';
 import { EmptyState } from '@/empty/EmptyState';
 import { warm } from '@/lib/cache';
 import { loadMessages } from '@/lib/chat';
-import { got, readPlan, useChats, useMatches, usePerson, useShow, type Chat, type Match } from '@/lib/data';
+import { loadTurns, readPlan, useChats, useMatches, usePerson, useShow, type Chat, type Match } from '@/lib/data';
 import { GAMES } from '@/lib/games';
 import { usePageChange } from '@/lib/PageChange';
 import { Face } from '@/lib/Private';
-import { supabase } from '@/lib/supabase';
 import { ago } from '@/lib/time';
 import { c, deal, font, Icon, Page, Section, Skeleton, Tile, Title } from '@/lib/ui';
 
@@ -20,7 +19,7 @@ export default function Chats() {
   const router = useRouter(), go = usePageChange(), { q, matches } = useMatches(), chats = useChats(), show = useShow(q, 'noChats', !matches?.length), [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t); }, []);
   const open = (matches ?? []).filter((m) => m.mutual).map((m) => ({ m, last: chats.data?.find((x) => x.match_id === m.id) })).sort((a, b) => (b.last?.at ?? '').localeCompare(a.last?.at ?? '')), waiting = (matches ?? []).filter((m) => !m.mutual && m.my_answer !== false);
-  const turns = useQueries({ queries: open.map(({ m }) => ({ queryKey: ['turn', m.id], queryFn: async () => ((await got(supabase.rpc('game_counts', { mid: m.id }))) as { game: string; mine: number; theirs: number }[]).find((g) => g.theirs > g.mine)?.game ?? null })) });
+  const turns = useQuery({ queryKey: ['turns'], queryFn: loadTurns, enabled: open.length > 0 }).data;
   if (show === 'loading') return <Page title="Chat"><Skeleton /></Page>;
   if (show !== 'ready') return <EmptyState state={show} inTab on={{ retry: () => void q.refetch() }} />;
   if (!open.length && !waiting.length) return <EmptyState state="noChats" inTab />;
@@ -29,7 +28,7 @@ export default function Chats() {
     <Page>
       <Title size={60}>Chat</Title>
       {open.map(({ m, last }, i) => <Animated.View key={m.id} entering={deal(i)}><ChatRow m={m} last={last} now={now} gold={i === top} onIn={() => warm(['chat', m.id], async () => ({ pages: [await loadMessages(m.id)], pageParams: [undefined] }))} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: m.id } })} /></Animated.View>)}
-      {open.map(({ m }, i) => { const g = GAMES.find((x) => x.id === turns[i]?.data); return g && (
+      {open.map(({ m }) => { const g = GAMES.find((x) => x.id === turns?.find((t) => t.match_id === m.id)?.game); return g && (
         <Pressable key={m.id} accessibilityRole="button" onPress={(e) => go({ pathname: '/play/[game]', params: { game: g.id, id: m.id, name: m.name } }, 'circle', { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 78, paddingHorizontal: 16, borderWidth: 2, borderColor: c.line, borderRadius: 24, backgroundColor: c.card }}>
           <Tile icon={g.icon} size={48} /><Text style={{ flex: 1, fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: c.cream }}>Your turn: {g.name} with {m.name}</Text><Icon name="next" size={18} color={c.hot} />
         </Pressable>); })}

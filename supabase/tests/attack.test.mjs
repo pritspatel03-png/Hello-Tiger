@@ -66,6 +66,7 @@ const draw = (who, path) => as(who, `insert into game_answers values ($1, 'draw'
 const drawings = async (who) => (await as(who, `select * from messages where kind = 'drawing'`)).length;
 check('a drawing can only be lines', !!(await draw(ANA, 'M1 1"/><script>')).denied && !(await draw(ANA, 'M1 1L2 2')).denied);
 check('a drawing stays hidden until both have drawn', (await drawings(BEN)) === 0 && (await as(BEN, 'select * from game_counts($1)', [M])).find((g) => g.game === 'draw')?.theirs === 1);
+check('whose turn it is reaches that person only, never the answer', JSON.stringify(await as(BEN, 'select * from my_turns()')) === JSON.stringify([{ match_id: M, game: 'draw' }]) && blocked(await as(ANA, 'select * from my_turns()')) && blocked(await as(CAL, 'select * from my_turns()')) && !!(await as(null, 'select * from my_turns()')).denied);
 await draw(BEN, 'M3 3L4 4');
 check('then both land in the chat, once', (await drawings(BEN)) === 2 && (await drawings(ANA)) === 2 && (await drawings(CAL)) === 0);
 check('a made-up game or a bad song link is refused', !!(await as(ANA, `insert into game_answers values ($1, 'zzz', 0, $2, 'x')`, [M, ANA])).denied && !!(await as(ANA, `insert into messages (match_id, sender, kind, body) values ($1, $2, 'song', 'https://evil.example')`, [M, ANA])).denied);

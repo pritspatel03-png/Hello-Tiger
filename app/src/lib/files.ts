@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import * as ImagePicker from 'expo-image-picker';
 import * as Crypto from 'expo-crypto';
+import { batch } from './batch';
 import { supabase } from './supabase';
 
 export class NoCamera extends Error {}
@@ -39,7 +40,10 @@ export function uploadVoice(uid: string, uri: string, web: boolean) {
   return put('voice', name(uid, web ? 'webm' : 'm4a'), uri, web ? 'audio/webm' : 'audio/mp4');
 }
 
-export async function link(bucket: string, path: string) {
-  const { data } = await supabase.storage.from(bucket).createSignedUrl(path, 60);
-  return data?.signedUrl ?? null;
-}
+const signed = (bucket: string) => batch<string>(async (paths) => {
+  const { data } = await supabase.storage.from(bucket).createSignedUrls(paths, 60);
+  return new Map((data ?? []).flatMap((x) => (x.path && x.signedUrl ? [[x.path, x.signedUrl]] : [])));
+});
+const links = { photos: signed('photos'), blurs: signed('blurs'), voice: signed('voice') };
+/** A link that works for a minute, or null when the rules say no */
+export const link = async (bucket: keyof typeof links, path: string) => (await links[bucket](path)) ?? null;

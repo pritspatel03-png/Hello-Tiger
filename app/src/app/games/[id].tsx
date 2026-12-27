@@ -4,17 +4,16 @@ import { useState } from 'react';
 import { Pressable, Text, View, type GestureResponderEvent } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { EmptyState } from '@/empty/EmptyState';
-import { got, useMatches, useShow } from '@/lib/data';
+import { loadTurns, useMatches, useShow } from '@/lib/data';
 import { GAMES, type GameId } from '@/lib/games';
 import { usePageChange } from '@/lib/PageChange';
-import { supabase } from '@/lib/supabase';
 import { Button, c, deal, font, Gold, Line, Lines, P, Page, Section, Skeleton, Tile, Title } from '@/lib/ui';
 
 const FIRST: GameId[] = ['dare', 'truths', 'finish', 'wheel'], NEW: GameId[] = ['rope', 'half', 'flags', 'guess', 'draw', 'hot', 'deep', 'bingo'], OLD: GameId[] = ['this', 'dare', 'truths', 'finish', 'wheel'];
 const pick = (ids: GameId[]) => ids.map((id) => GAMES.find((g) => g.id === id)!);
 export default function Games() {
   const start = useLocalSearchParams<{ id: string; name?: string }>(), m = useMatches(), match = m.matches?.find((x) => x.id === start.id) ?? m.matches?.find((x) => x.mutual), id = match?.id ?? '', name = match?.name ?? '', go = usePageChange(), [all, setAll] = useState(false), show = useShow(m.q, 'noGames', m.q.data && !match?.mutual);
-  const turn = useQuery({ queryKey: ['turn', id], enabled: !!id, staleTime: 0, refetchInterval: 15000, queryFn: async () => ((await got(supabase.rpc('game_counts', { mid: id }))) as { game: string; mine: number; theirs: number }[]).find((g) => g.theirs > g.mine)?.game ?? null }).data, next = GAMES.find((g) => g.id === turn);
+  const turn = useQuery({ queryKey: ['turns'], enabled: !!id, staleTime: 0, refetchInterval: 15000, queryFn: loadTurns }).data?.find((x) => x.match_id === id)?.game, next = GAMES.find((g) => g.id === turn);
   if (show === 'loading') return <Page back><Skeleton /></Page>;
   if (show !== 'ready') return <EmptyState state={show} on={{ retry: () => void m.q.refetch() }} />;
   const open = (game: GameId) => (e: GestureResponderEvent) => go({ pathname: '/play/[game]', params: { game, id, name } }, 'circle', { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY });

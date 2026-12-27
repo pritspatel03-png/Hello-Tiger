@@ -16,7 +16,7 @@ export default function Report() {
     const { error } = await supabase.rpc('block_user', { who });
     if (error) return setErr('That didn’t go through. Try again.');
     // nothing of theirs stays in memory
-    for (const k of [['chat', id], ['person', who], ['turn', id]]) cache.removeQueries({ queryKey: k });
+    for (const k of [['chat', id], ['person', who], ['turns']]) cache.removeQueries({ queryKey: k });
     setGone(how);
   };
   const send = async () => {

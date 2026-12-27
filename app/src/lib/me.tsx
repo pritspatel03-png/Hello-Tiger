@@ -14,12 +14,11 @@ const Ctx = createContext<State>(null!);
 export const useMe = () => useContext(Ctx);
 
 export async function loadMe(uid: string): Promise<Me> {
-  const [p, d] = await Promise.all([
-    supabase.from('profiles').select('first_name, faculty, year, verified, status').eq('id', uid).maybeSingle(),
-    supabase.from('private_details').select('gender, wants, hoping_for, contact, free_slots, birth_date, alerts').eq('user_id', uid).maybeSingle(),
-  ]);
-  if (p.error || d.error) throw p.error ?? d.error;
-  return p.data && d.data ? { uid, ...p.data, ...d.data } : null;
+  const { data, error } = await supabase.from('profiles').select('first_name, faculty, year, verified, status, private_details(gender, wants, hoping_for, contact, free_slots, birth_date, alerts)').eq('id', uid).maybeSingle();
+  if (error) throw error;
+  if (!data?.private_details) return null;
+  const { private_details, ...profile } = data;
+  return { uid, ...profile, ...(private_details as unknown as Omit<NonNullable<Me>, 'uid' | keyof typeof profile>) }; // one row each, though the types say a list
 }
 
 export function MeProvider({ children }: { children: ReactNode }) {

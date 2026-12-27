@@ -2,6 +2,7 @@ import { onlineManager, useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import type { StateName } from '@/empty/states';
 import { pickState } from '@/empty/pickState';
+import { batch } from './batch';
 import { cache } from './cache';
 import { supabase } from './supabase';
 
@@ -15,7 +16,7 @@ export function useShow(q: { data: unknown; isPending: boolean; error: unknown }
 export type Match = { id: string; other: string; reasons: string[]; expires_at: string; my_answer: boolean | null; mutual: boolean; name: string; faculty: string; year: string };
 export async function loadMatches() {
   const [rows, released] = await Promise.all([got(supabase.rpc('my_matches')) as Promise<Match[]>, got(supabase.rpc('released')) as Promise<boolean>]);
-  const people = rows.length ? await got(supabase.from('profiles').select('id, first_name, faculty, year').in('id', rows.map((x) => x.other)).limit(20)) : [];
+  const people = rows.length ? await got(supabase.from('profiles').select('id, first_name, faculty, year').in('id', rows.map((x) => x.other)).limit(200)) : [];
   return { released, matches: rows.flatMap((x) => { const p = people.find((q) => q.id === x.other); return p ? [{ ...x, name: p.first_name as string, faculty: p.faculty as string, year: p.year as string }] : []; }) };
 }
 export function useMatches() {
@@ -27,21 +28,23 @@ export const useMatch = (id?: string) => { const m = useMatches(); return { ...m
 // ---------- one person ----------
 export type Prompt = { slot: number; question: string; answer: string; voice_path: string | null };
 export type Photo = { slot: number; path: string; blur_path: string };
-export async function loadPerson(who: string) {
-  const [prompts, photos, read, songs] = await Promise.all([
-    got(supabase.from('prompts').select('slot, question, answer, voice_path').eq('user_id', who).order('slot').limit(3)) as Promise<Prompt[]>,
-    got(supabase.from('photos').select('slot, path, blur_path').eq('user_id', who).order('slot').limit(3)) as Promise<Photo[]>,
-    got(supabase.from('prompt_reads').select('count').eq('owner', who).maybeSingle()) as Promise<{ count: number } | null>,
-    got(supabase.from('profile_songs').select('song').eq('user_id', who).order('slot').limit(3)),
-  ]);
-  return { prompts, photos, read: read?.count ?? 0, songs: songs.map((x) => x.song as string) };
-}
+type Person = { prompts: Prompt[]; photos: Photo[]; read: number; songs: string[] };
+// the database allows three prompts, photos and songs each, so only the people need a limit
+const people = batch<Person>(async (ids) => {
+  const rows = await got(supabase.from('profiles').select('id, prompts(slot, question, answer, voice_path), photos(slot, path, blur_path), prompt_reads!owner(count), profile_songs(song)').in('id', ids)
+    .order('slot', { referencedTable: 'prompts' }).order('slot', { referencedTable: 'photos' }).order('slot', { referencedTable: 'profile_songs' }).limit(200));
+  return new Map(rows.map((x) => [x.id as string, { prompts: x.prompts, photos: x.photos, read: (x.prompt_reads[0]?.count as number) ?? 0, songs: x.profile_songs.map((s) => s.song as string) }]));
+});
+export const loadPerson = async (who: string): Promise<Person> => (await people(who)) ?? { prompts: [], photos: [], read: 0, songs: [] };
 export const personKey = (who: string) => ['person', who] as const;
 export const usePerson = (who?: string) => useQuery({ queryKey: personKey(who ?? ''), queryFn: () => loadPerson(who!), enabled: !!who });
 
 // ---------- chats and alerts ----------
 export type Chat = { match_id: string; kind: string; body: string; mine: boolean; at: string; unread: boolean };
-export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: () => got(supabase.rpc('my_chat_list')) as Promise<Chat[]> });
+export const loadChats = () => got(supabase.rpc('my_chat_list')) as Promise<Chat[]>;
+export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: loadChats });
+/** The game waiting for my answer in each chat */
+export const loadTurns = () => got(supabase.rpc('my_turns')) as Promise<{ match_id: string; game: string }[]>;
 export type Alert = { id: number; kind: 'match' | 'mutual' | 'message' | 'plan' | 'heart' | 'game' | 'call' | 'events'; match_id: string | null; created_at: string; seen_at: string | null };
 export const useAlerts = () => useQuery({ queryKey: ['alerts'], queryFn: () => got(supabase.from('alerts').select('id, kind, match_id, created_at, seen_at').order('created_at', { ascending: false }).limit(50)) as Promise<Alert[]> });
 
@@ -53,9 +56,9 @@ export const useSaved = () => useQuery({ queryKey: ['saved'], queryFn: async () 
 
 // ---------- how much of my profile is done ----------
 export const useCounts = (uid: string | null) => useQuery({ queryKey: ['mine', uid], enabled: !!uid, queryFn: async () => {
-  const n = async (table: string) => { const { count, error } = await supabase.from(table).select('user_id', { count: 'exact', head: true }).eq('user_id', uid!); if (error) throw error; return count ?? 0; };
-  const [prompts, answers, songs] = await Promise.all([n('prompts'), n('answers'), n('profile_songs')]);
-  return { prompts, answers, songs };
+  const { data: x, error } = await supabase.from('profiles').select('prompts(count), answers(count), profile_songs(count)').eq('id', uid!).maybeSingle();
+  if (error) throw error;
+  return { prompts: x?.prompts[0]?.count ?? 0, answers: x?.answers[0]?.count ?? 0, songs: x?.profile_songs[0]?.count ?? 0 };
 } });
 
 // ---------- dates you both said yes to ----------

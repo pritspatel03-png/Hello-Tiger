@@ -57,7 +57,7 @@ export function useRounds(match: string, game: GameId) {
   usePoll(load);
   const answer = async (round: number, text: string) => {
     const { error } = await supabase.from('game_answers').insert({ match_id: match, game, round, user_id: uid, answer: text });
-    if (error) setErr('That didn’t send. Try again.'); else { ring(); void cache.invalidateQueries({ queryKey: ['turn', match] }); await load(); }
+    if (error) setErr('That didn’t send. Try again.'); else { ring(); void cache.invalidateQueries({ queryKey: ['turns'] }); await load(); }
     return !error;
   };
   const get = (round: number, mine: boolean) => rows?.find((r) => r.round === round && (r.user_id === uid) === mine)?.answer;
