@@ -14,7 +14,7 @@ import { Button, c, Err, Line, Lines, P, Page, Side, Square, Title } from '@/lib
 export default function IdeaScreen() {
   const { id } = useLocalSearchParams<{ id: string }>(), router = useRouter(), safe = useSafeAreaInsets(), m = useMatches().matches?.find((x) => x.mutual), x = IDEA_LIST.find((i) => i.id === id), [saved, setSaved] = useState(false), [err, setErr] = useState('');
   if (!x) return <EmptyState state="notFound" />;
-  const save = async () => { const { error } = await supabase.rpc('add_idea', { mid: m!.id, idea: x.name }); if (error) setErr('Your wheel may be full. Take one off first.'); else setSaved(true); };
+  const save = async () => { const { error } = await supabase.rpc('add_idea', { mid: m?.id, idea: x.name }); if (error) setErr('Your wheel may be full. Take one off first.'); else setSaved(true); };
   return (
     <Page hero={<View style={{ height: 330, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#3d2036' }}>
       {x.scene ? <Scene name={x.scene} tall={330} /> : <SvgXml xml={FERRY} width="100%" height="100%" style={StyleSheet.absoluteFill} />}
