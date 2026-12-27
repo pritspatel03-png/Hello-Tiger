@@ -221,12 +221,14 @@ const shape = () => { $('more').hidden = no(); $('note').hidden = no(); err.text
 $('want').onchange = shape;
 const problem = (d) => no() ? '' : !d.fn ? 'Add your name.' : !/^[a-z]{2}\d{6}$/.test(d.em) ? 'Use your short Dal email, like ab123456.' : !/^\d{2}$/.test(d.age) ? 'Add your age.' : +d.age < 18 ? 'Hello Tiger is only for students 18 and older, so we can’t add you.' : !d.dev ? 'Pick your phone.' : !d.ok ? 'Tick the box so we can email you.' : '';
 const finish = () => { const d = data(); $('tn').textContent = no() ? 'Fair enough.' : `Thanks, ${d.fn}.`; $('tm').textContent = no() ? 'Thanks for telling us. We didn’t save who you are.' : SAVE ? 'Check your Dal inbox and tap the link to confirm.' : `We’ll email ${d.em}@dal.ca when the ${d.dev === 'Other' ? '' : d.dev + ' '}app is ready.`; card.classList.add('done'); sent = true; $('ticket').focus({ preventScroll: true }); };
+// the robot check can still be running on a slow phone, so Send waits for it
+const robot = async () => { for (let i = 0; i < 150; i++) { const answer = window.turnstile?.getResponse(check); if (answer) return answer; await new Promise((ok) => setTimeout(ok, 300)); } throw new Error('The robot check didn’t finish. Turn off any ad blocker, or try another browser.'); };
 form.onsubmit = async (e) => {
   e.preventDefault(); const d = data(), m = problem(d); err.textContent = m; if (m) return;
   if (SAVE) {
-    $('go').disabled = true;
-    try { const r = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(no() ? { want: 'no' } : { want: d.want.toLowerCase(), name: d.fn, email: d.em + '@dal.ca', age: +d.age, device: d.dev.toLowerCase(), agreed: true, website: $('hp').value, human: window.turnstile?.getResponse(check) }) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error); }
-    catch (x) { err.textContent = x.message && x.name === 'Error' ? x.message : 'That didn’t send. Check your internet and try again.'; return; } finally { $('go').disabled = false; window.turnstile?.reset(check); } // a check works once
+    let human; $('go').disabled = true; $('go').textContent = 'Checking you’re not a robot';
+    try { if (!no()) human = await robot(); $('go').textContent = 'Sending'; const r = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(no() ? { want: 'no' } : { want: d.want.toLowerCase(), name: d.fn, email: d.em + '@dal.ca', age: +d.age, device: d.dev.toLowerCase(), agreed: true, website: $('hp').value, human }) }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error); }
+    catch (x) { err.textContent = x.message && x.name === 'Error' ? x.message : 'That didn’t send. Check your internet and try again.'; return; } finally { $('go').disabled = false; $('go').textContent = 'Send'; if (human) window.turnstile?.reset(check); } // a check works once
   }
   finish();
 };
