@@ -195,6 +195,11 @@ check('before reading prompts a match gets only the blur', (await files(BEN)) ==
 await as(BEN, 'select read_prompt($1, 1::smallint)', [CAL]);
 check('after reading them the photo opens, the selfie never', (await files(BEN)) === 'blurs,photos');
 check('a stranger gets no files and cannot mark prompts read', (await files(NEW)) === '' && !!(await as(NEW, 'select read_prompt($1, 3::smallint)', [CAL])).denied);
+await db.exec(`update photos set path = '${CAL}/a-l.jpg' where user_id = '${CAL}'; insert into storage.objects values ('photos', '${CAL}/a-l.jpg'), ('photos', '${CAL}/a-s.jpg')`);
+check('the small photo follows the big one: open to the same people, and never swept away', (await files(BEN)) === 'blurs,photos,photos,photos' && (await files(NEW)) === '' && JSON.stringify((await db.query('select unused_files() f')).rows[0].f.filter((x) => x[0] === 'photos')) === JSON.stringify([['photos', CAL + '/a.jpg']]));
+await db.exec(`update prompt_reads set count = 0`);
+check('and both close again if the prompts are not read', (await files(BEN)) === 'blurs');
+await db.exec(`update prompt_reads set count = 1`);
 check('nobody can upload into another folder', !!(await as(BEN, `insert into storage.objects values ('photos', $1)`, [CAL + '/x.jpg'])).denied);
 check('nobody can point a photo at another folder', !!(await as(BEN, `insert into photos values ($1, 1, $2, $2)`, [BEN, CAL + '/a.jpg'])).denied);
 const secret = (await db.query(`insert into messages (match_id, sender, kind, body) values ('${D}', '${CAL}', 'text', 'x') returning id`)).rows[0].id;

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { EmptyState } from '@/empty/EmptyState';
 import { useShow, usePerson, type Photo } from '@/lib/data';
-import { pickPhoto, uploadPhoto } from '@/lib/files';
+import { pickPhoto, small, uploadPhoto } from '@/lib/files';
 import { useMe } from '@/lib/me';
 import { PrivatePhoto } from '@/lib/Private';
 import { useStep } from '@/lib/step';
@@ -15,7 +15,7 @@ export function useMyPhotos(uid: string, say: (t: string) => void) {
   const q = usePerson(uid), cache = useQueryClient(), [busy, setBusy] = useState(0), photos = q.data?.photos ?? [];
   const again = () => cache.refetchQueries({ queryKey: ['person', uid] });
   // the hourly job would find these too. This just frees the space now
-  const drop = async (p: Photo) => { await supabase.storage.from('photos').remove([p.path]); await supabase.storage.from('blurs').remove([p.blur_path]); };
+  const drop = async (p: Photo) => { await supabase.storage.from('photos').remove([p.path, small(p.path)]); await supabase.storage.from('blurs').remove([p.blur_path]); };
   const add = async (slot: number) => {
     say('');
     try {
@@ -36,7 +36,7 @@ export function PhotoSpot({ my, slot, style, label }: { my: ReturnType<typeof us
   return (
     <View style={[{ borderRadius: 26, overflow: 'hidden', backgroundColor: c.card }, !p && { borderWidth: 2, borderStyle: 'dashed', borderColor: c.edge }, style]}>
       <Pressable accessibilityRole="button" accessibilityLabel={p ? `Change ${label}` : `Add ${label}`} disabled={!!my.busy} onPress={() => void my.add(slot)} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        {p ? <PrivatePhoto bucket="photos" path={p.path} label={label} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
+        {p ? <PrivatePhoto bucket="photos" path={slot > 1 ? small(p.path) : p.path} label={label} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
         {my.busy === slot ? <Text style={{ fontFamily: font.bold, fontSize: 15, color: p ? c.onDark : c.cream }}>Sending…</Text> : p ? null : <><Icon name="plus" color={c.hot} />{slot === 1 && <Text style={{ fontFamily: font.bold, fontSize: 15, color: c.cream, marginTop: 6 }}>Main photo</Text>}</>}
       </Pressable>
       {p && slot > 1 && <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${label}`} hitSlop={10} onPress={() => void my.remove(p)} style={{ position: 'absolute', right: 6, top: 6, width: 30, height: 30, borderRadius: 11, backgroundColor: '#14110a', alignItems: 'center', justifyContent: 'center' }}><Icon name="x" size={15} color="#fff3d6" /></Pressable>}

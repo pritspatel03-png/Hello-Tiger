@@ -29,9 +29,13 @@ async function put(bucket: string, path: string, uri: string, type: string) {
 }
 const name = (uid: string, ext: string) => `${uid}/${Crypto.randomUUID()}.${ext}`;
 
+/** The 400 px copy sits next to the big one: x-l.jpg and x-s.jpg. Photos from before that have only the big one. */
+export const small = <T extends string | undefined>(path: T) => path?.replace(/-l\.jpg$/, '-s.jpg') as T;
 // the blurry copy is really tiny: there are no details in it to recover
 export async function uploadPhoto(uid: string, uri: string) {
-  const path = await put('photos', name(uid, 'jpg'), await shrink(uri, 1000, 0.7), 'image/jpeg');
+  const path = name(uid, 'jpg').replace(/\.jpg$/, '-l.jpg');
+  await put('photos', small(path), await shrink(uri, 400, 0.7), 'image/jpeg');
+  await put('photos', path, await shrink(uri, 1000, 0.7), 'image/jpeg');
   const blur_path = await put('blurs', name(uid, 'jpg'), await shrink(uri, 20, 0.5), 'image/jpeg');
   return { path, blur_path };
 }

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useCounts, usePerson } from '@/lib/data';
+import { small } from '@/lib/files';
 import { useMe } from '@/lib/me';
 import { PrivatePhoto } from '@/lib/Private';
 import { c, font, Icon, Line, Page, look, Title } from '@/lib/ui';
@@ -10,7 +11,7 @@ export default function You() {
   return (
     <Page>
       <View style={{ flexDirection: 'row', gap: 16, alignItems: 'center' }}>
-        <PrivatePhoto bucket="photos" path={photo?.path} label="Your photo" style={{ width: 112, height: 132, borderRadius: 32 }} />
+        <PrivatePhoto bucket="photos" path={small(photo?.path)} label="Your photo" style={{ width: 112, height: 132, borderRadius: 32 }} />
         <View style={{ flex: 1 }}><Title size={38}>{me?.first_name}</Title><Text style={{ fontFamily: font.body, fontSize: 16, color: c.sand, marginTop: 2, marginBottom: 10 }}>{me?.faculty}</Text>
           <Pressable accessibilityRole="button" onPress={() => router.push('/edit-profile')} style={{ alignSelf: 'flex-start', height: 46, paddingHorizontal: 16, borderWidth: 2, borderColor: c.edge, borderRadius: 15, justifyContent: 'center' }}><Text style={{ fontFamily: font.bold, fontSize: 15, color: c.cream }}>Edit profile</Text></Pressable></View>
       </View>

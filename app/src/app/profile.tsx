@@ -20,7 +20,7 @@ export default function Profile() {
   return (
     <Page hero={<View style={{ height: 430, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#4a2a10' }}>
       <StatusBar style="light" />
-      {main && <PrivatePhoto key={String(blurry)} bucket={blurry ? 'blurs' : 'photos'} path={blurry ? main.blur_path : main.path} blur={blurry ? 8 : 0} label={blurry ? 'Your photo, blurry' : 'Your photo'} style={{ width: '100%', height: '100%' }} />}
+      {main && <PrivatePhoto key={String(blurry)} bucket={blurry ? 'blurs' : 'photos'} path={blurry ? main.blur_path : main.path} soft={blurry ? undefined : main.blur_path} blur={blurry ? 8 : 0} label={blurry ? 'Your photo, blurry' : 'Your photo'} style={{ width: '100%', height: '100%' }} />}
       <Shade />
       <View style={{ position: 'absolute', left: 22, right: 22, top: safe.top + 10, flexDirection: 'row', justifyContent: 'space-between' }}>
         <Square solid icon="back" label="Back" ink={c.onDark} onPress={() => router.back()} />
@@ -32,7 +32,7 @@ export default function Profile() {
       </View>
     </View>} foot={<Button icon="pen" label="Edit profile" onPress={() => router.push('/edit-profile')} />}>
       {show === 'loading' ? <Skeleton height={70} /> : p!.prompts.map((x) => <View key={x.slot} style={{ minHeight: 70, borderRadius: 24, backgroundColor: c.card, paddingHorizontal: 18, paddingVertical: 12 }}><Text style={{ fontFamily: font.semi, fontSize: 14, color: c.sand }}>{x.question}</Text><Text style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 25, color: c.cream }}>{x.answer}</Text>{x.voice_path && <Tap icon="play" label="Hear it" onPress={() => play(x.voice_path!)} />}</View>)}
-      {!blurry && p?.photos.slice(1).map((x, i) => <PrivatePhoto key={x.slot} bucket="photos" path={x.path} label={`Your photo ${i + 2}`} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 30 }} />)}
+      {!blurry && p?.photos.slice(1).map((x, i) => <PrivatePhoto key={x.slot} bucket="photos" path={x.path} soft={x.blur_path} label={`Your photo ${i + 2}`} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 30 }} />)}
       {p?.songs.map((x) => <Song key={x} song={x} />)}
     </Page>
   );

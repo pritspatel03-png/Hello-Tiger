@@ -43,7 +43,7 @@ function Profile({ m }: { m: Match }) {
     <Page hero={
       <View style={{ height: 355, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: 'hidden', backgroundColor: '#4a2a10' }}>
         <StatusBar style="light" />
-        {main && <PrivatePhoto key={String(clear)} bucket={clear ? 'photos' : 'blurs'} path={clear ? main.path : main.blur_path} blur={clear ? 0 : [8, 5, 3][open.length] ?? 3} label={clear ? `${m.name}’s photo` : `${m.name}, blurry`} style={{ width: '100%', height: '100%' }} />}
+        {main && <PrivatePhoto key={String(clear)} bucket={clear ? 'photos' : 'blurs'} path={clear ? main.path : main.blur_path} soft={clear ? main.blur_path : undefined} blur={clear ? 0 : [8, 5, 3][open.length] ?? 3} label={clear ? `${m.name}’s photo` : `${m.name}, blurry`} style={{ width: '100%', height: '100%' }} />}
         <Shade />
         <View style={{ position: 'absolute', left: 22, right: 22, top: safe.top + 10, flexDirection: 'row', justifyContent: 'space-between' }}>
           <Square solid icon="back" label="Back" ink={c.onDark} onPress={() => (router.canGoBack() ? router.back() : router.replace('/matches'))} />
@@ -71,7 +71,7 @@ function Profile({ m }: { m: Match }) {
           </Pressable>
         );
       })}
-      {clear && p!.photos.slice(1).map((x, i) => <PrivatePhoto key={x.slot} bucket="photos" path={x.path} label={`Photo ${i + 2} of ${m.name}`} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 30 }} />)}
+      {clear && p!.photos.slice(1).map((x, i) => <PrivatePhoto key={x.slot} bucket="photos" path={x.path} soft={x.blur_path} label={`Photo ${i + 2} of ${m.name}`} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 30 }} />)}
       {p?.songs.map((x) => <Song key={x} song={x} />)}
       {m.reasons.length > 0 && <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/why/[id]', params: { id: m.id } })} style={{ minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: font.bold, fontSize: 16, color: c.hot }}>Why you two matched</Text><Icon name="next" size={16} color={c.hot} /></Pressable>}
       {m.my_answer === null && !m.mutual && <P dim small center>Passing is silent. They never find out.</P>}

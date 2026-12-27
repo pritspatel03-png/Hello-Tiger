@@ -4,6 +4,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle } from 'react-native-svg';
 import { useMatch, usePerson } from '@/lib/data';
+import { small } from '@/lib/files';
 import { useMe } from '@/lib/me';
 import { PrivatePhoto } from '@/lib/Private';
 import { Button, c, font, Icon, Page } from '@/lib/ui';
@@ -29,8 +30,8 @@ export default function Mutual() {
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }, rings]}><Svg width="100%" height="100%" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">{RINGS.map((r, i) => <Circle key={r} cx={195} cy={250} r={60 + i * 78} fill="none" stroke={r} strokeWidth={30} />)}</Svg></Animated.View>
       <View style={{ flex: 1, justifyContent: 'center', gap: 14 }}>
       <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: 'row', justifyContent: 'center', gap: 6, marginBottom: 12 }}>
-        <Animated.View style={[face, { backgroundColor: c.gold }, left]}><Text style={[letter, { color: c.onGold }]}>{me?.first_name[0]}</Text>{mine && <PrivatePhoto bucket="photos" path={mine.path} label="" style={fill} />}</Animated.View>
-        <Animated.View style={[face, { backgroundColor: c.pine }, right]}><Text style={[letter, { color: c.onDark }]}>{name[0]}</Text>{theirs && <PrivatePhoto bucket={seen ? 'photos' : 'blurs'} path={seen ? theirs.path : theirs.blur_path} label="" style={fill} />}</Animated.View>
+        <Animated.View style={[face, { backgroundColor: c.gold }, left]}><Text style={[letter, { color: c.onGold }]}>{me?.first_name[0]}</Text>{mine && <PrivatePhoto bucket="photos" path={small(mine.path)} label="" style={fill} />}</Animated.View>
+        <Animated.View style={[face, { backgroundColor: c.pine }, right]}><Text style={[letter, { color: c.onDark }]}>{name[0]}</Text>{theirs && <PrivatePhoto bucket={seen ? 'photos' : 'blurs'} path={seen ? small(theirs.path) : theirs.blur_path} label="" style={fill} />}</Animated.View>
         <Animated.View style={[{ position: 'absolute', top: 52, width: 56, height: 56, borderRadius: 28, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' }, land]}><Icon name="heart" size={30} color={c.onGold} /></Animated.View>
       </View>
       <Animated.View style={title}><Text accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit style={{ fontFamily: font.title, fontSize: Math.min(100, W * 0.255), lineHeight: Math.min(112, W * 0.286), textAlign: 'center', textTransform: 'uppercase', color: c.onDark }}>It’s{'\n'}mutual.</Text></Animated.View>
