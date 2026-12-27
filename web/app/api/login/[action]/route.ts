@@ -11,6 +11,6 @@ let ready: ReturnType<typeof makeLogin> | undefined;
 const login = () => (ready ??= makeLogin({
   dbUrl: need('NEXT_PUBLIC_SUPABASE_URL') + '/rest/v1', dbKey: need('SUPABASE_SECRET_KEY'), signingKey: JSON.parse(need('LOGIN_SIGNING_KEY')),
   codeKey: need('LOGIN_CODE_KEY'), lockKey: need('LOGIN_LOCK_KEY'), site: need('NEXT_PUBLIC_SITE_URL'),
-  ip, isHuman, wipe, later: (job) => after(job), send: (m) => email(m.to, ...words(m)),
+  ip, isHuman, wipe, later: (job) => after(job), send: async (m) => { await email(m.to, ...words(m)); },
 }));
 export const POST = async (r: Request, { params }: { params: Promise<{ action: string }> }) => login()(r, (await params).action);

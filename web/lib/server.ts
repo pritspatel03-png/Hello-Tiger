@@ -1,6 +1,7 @@
 import 'server-only';
 import { createPublicKey, verify } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
+import { createTransport } from 'nodemailer';
 
 export const need = (n: string) => { const v = process.env[n]; if (!v) throw new Error('Missing ' + n); return v; };
 export const DISCLAIMER = 'Independent student project. Not affiliated with, endorsed by, or operated by Dalhousie University.';
@@ -17,10 +18,17 @@ export async function isHuman(token: string, address: string) {
   const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: need('TURNSTILE_SECRET_KEY'), response: token, remoteip: address }) });
   return (await r.json()).success === true;
 }
-export async function email(to: string, subject: string, text: string) {
-  if (dev && !process.env.RESEND_API_KEY) return console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`);
-  const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + need('RESEND_API_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify({ from: need('MAIL_FROM'), to, subject, text: `${text}\n\n${DISCLAIMER}` }) });
-  if (!r.ok) console.error('email failed', r.status);
+/** `pool` keeps the connection open, for many emails in a row. Close it after. */
+export const mailer = (pool = false) => createTransport({
+  pool, host: process.env.SMTP_HOST || 'smtp.gmail.com', port: 465, secure: true, connectionTimeout: 10_000, socketTimeout: 20_000,
+  auth: { user: need('SMTP_USER'), pass: need('SMTP_PASS') },
+} as Parameters<typeof createTransport>[0]);
+export async function email(to: string, subject: string, text: string, via?: ReturnType<typeof mailer>) {
+  if (dev && !process.env.SMTP_PASS) { console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`); return true; }
+  try {
+    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, text: `${text}\n\n${DISCLAIMER}` });
+    return true;
+  } catch (e) { console.error('email failed', (e as { code?: string }).code ?? 'unknown'); return false; } // the full error can hold an address
 }
 
 /** Removes a deleted student's files at once. If this fails, the hourly clean-up finds them. */

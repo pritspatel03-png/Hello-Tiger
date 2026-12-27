@@ -18,7 +18,7 @@ export default function Privacy() {
         <li>Chat messages, voice notes, blocks and reports. We read a message only when someone attaches it to a report.</li>
       </ul>
       <h2>Where</h2>
-      <p>With Supabase in Canada. The home page and sign up use Cloudflare to stop bots. Passwords are checked against Have I Been Pwned with only the first five letters of a scrambled copy. GIFs come from KLIPY through our server, so it never sees you. Calls run on Daily and are never recorded. Emails are sent by Resend, and the website runs on Vercel. Song titles and covers load from Spotify, which sees your internet address when they do. Your date check-in and the friend you pick stay on your phone.</p>
+      <p>With Supabase in Canada. The home page and sign up use Cloudflare to stop bots. Passwords are checked against Have I Been Pwned with only the first five letters of a scrambled copy. GIFs come from KLIPY through our server, so it never sees you. Calls run on Daily and are never recorded. Emails are sent through Gmail, and the website runs on Vercel. Song titles and covers load from Spotify, which sees your internet address when they do. Your date check-in and the friend you pick stay on your phone.</p>
       <h2>How long</h2>
       <p>Quiz answers and matches are deleted by April 12, 2027. You can delete your account at any time in the app or <a href="/delete-account">here</a>. Copies in backups last until the backups expire. If an account is banned, we keep a scrambled code of its email so it cannot come back.</p>
       <h2>Contact</h2>

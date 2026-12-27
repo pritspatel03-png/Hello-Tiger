@@ -47,7 +47,7 @@ npm run lint                                   # in app/ and in web/
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY` | Nothing is saved: no form, no login |
 | `LOGIN_SIGNING_KEY`, `LOGIN_CODE_KEY`, `LOGIN_LOCK_KEY` | No login |
-| `RESEND_API_KEY`, `MAIL_FROM` | No codes by email, so nobody can join. Needs a domain you own |
+| `SMTP_USER`, `SMTP_PASS` | No codes by email, so nobody can join. Gmail needs an app password. `SMTP_HOST` only for another provider |
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` | Robot check fails closed |
 | `CRON_SECRET` | No clean-up, calendar refresh or alerts |
 | `EXPO_ACCESS_TOKEN` | Alerts still go out, but anyone with a phone's token could send one |
@@ -59,7 +59,7 @@ npm run lint                                   # in app/ and in web/
 ## Free tier limits that matter
 
 - **Supabase:** 500 MB database, 1 GB files, pauses after a week with no traffic, no daily backups. Three photos each for 1,500 people is close to 1 GB.
-- **Resend:** 100 emails a day. A busy sign-up day will hit it, and people then get no code.
+- **Gmail:** about 500 emails a day, and every sent email, codes too, stays in the Sent folder. A busy sign-up day or match day can hit the limit, and people then get no email.
 - **Vercel Hobby:** non-commercial use only.
 - **Daily:** free minutes each month, but it asks for a card.
 
