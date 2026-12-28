@@ -46,7 +46,7 @@ try {
   sql(`insert into profiles (id, first_name, faculty, year) select id, 'Test', 'Arts', '2nd' from unnest(array[${list(made)}]::uuid[]) id on conflict (id) do nothing;
     insert into admins values ('${boss}');
     insert into prompts (user_id, slot, question, answer) select id, s, 'Q', 'A' || s from unnest(array[${list(others)}]::uuid[]) id, generate_series(1, 3) s;
-    insert into photos select id, 1, id || '/a.jpg', id || '/b.jpg' from unnest(array[${list(others)}]::uuid[]) id;`);
+    insert into photos (user_id, slot, path, blur_path, okayed_at) select id, 1, id || '/a.jpg', id || '/b.jpg', now() + interval '1 hour' from unnest(array[${list(others)}]::uuid[]) id;`);
   // the same people for both students: `few` matched the first 5, `many` all 50. Every second person's prompts have been read
   for (const [me, them] of [[few, others.slice(0, 5)], [many, others]]) sql(`create temp table t as select id, i from unnest(array[${list(them)}]::uuid[]) with ordinality x(id, i);
     insert into matches (a, b, released_at, expires_at, a_yes, b_yes, mutual_at) select least(id, '${me}'), greatest(id, '${me}'), now(), now() + interval '1 day', true, true, now() from t;

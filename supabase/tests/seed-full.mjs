@@ -109,7 +109,7 @@ const range = "email ~ '^zz0001(0[1-9]|1[0-9]|2[0-6])@dal\\.ca$'";
 const files = sql(`select o.bucket_id || ' ' || o.name from storage.objects o join login.accounts a on split_part(o.name, '/', 1) = a.id::text where a.${range}`).split('\n').filter(Boolean).map((x) => x.split(' '));
 for (const bucket of new Set(files.map(([b]) => b))) { const { error } = await root.storage.from(bucket).remove(files.filter(([b]) => b === bucket).map(([, n]) => n)); if (error) throw error; }
 const EVENTS = Array.from({ length: 7 }, (_, i) => uid('event ' + i));
-sql(`delete from public.admin_log where admin = '${by.Alex.id}';
+sql(`alter table public.admin_log disable trigger final; delete from public.admin_log where admin = '${by.Alex.id}'; alter table public.admin_log enable trigger final;
 delete from public.reports where reporter in (select id from login.accounts where ${range}) or about in (select id from login.accounts where ${range});
 delete from public.events where id = any (${list(EVENTS, 'uuid[]')}); delete from public.interest where email like 'zz0002%'; delete from public.not_interested where day in (date '${today}' - 1, date '${today}' - 2); delete from login.accounts where ${range};`);
 
@@ -136,7 +136,7 @@ for (const p of P) {
   add(`insert into public.profiles (id, first_name, faculty, year, verified, status, created_at) values ('${p.id}', ${t(p.name)}, ${t(p.faculty)}, ${t(p.year)}, ${!p.pose && !p.half}, '${p.status ?? 'active'}', '${joined}')`);
   add(`insert into public.private_details (user_id, birth_date, adult_confirmed_at, gender, wants, hoping_for, contact, free_slots, alerts) values ('${p.id}', '${p.born}', now(), ${t(p.gender)}, ${list(p.wants)}, ${t(p.hope)}, ${t(p.contact)}, ${list(p.free, 'smallint[]')}, '{match,mutual,chat,events}')`);
   p.prompts.forEach(([q, a], i) => add(`insert into public.prompts (user_id, slot, question, answer, voice_path) values ('${p.id}', ${i + 1}, ${t(Q[q])}, ${t(a)}, ${i === 0 ? t(p.voicePath) : 'null'})`));
-  p.photos?.forEach(([big, blur], i) => add(`insert into public.photos (user_id, slot, path, blur_path) values ('${p.id}', ${i + 1}, '${big}', '${blur}')`));
+  p.photos?.forEach(([big, blur], i) => add(`insert into public.photos (user_id, slot, path, blur_path, okayed_at) values ('${p.id}', ${i + 1}, '${big}', '${blur}', ${p.pose ? 'null' : 'now()'})`));
   p.songs.forEach((s, i) => add(`insert into public.profile_songs (user_id, slot, song) values ('${p.id}', ${i + 1}, 'track/${SONG[s]}')`));
   for (const [q, [v]] of Object.entries(p.answers)) add(`insert into public.answers (user_id, question_id, value) values ('${p.id}', ${q}, ${v})`);
   if (p.pose) add(`insert into public.verifications (user_id, path, pose, created_at) values ('${p.id}', '${p.selfie}', ${t(p.pose)}, '${ago(35 + p.n * 4)}')`);

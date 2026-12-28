@@ -78,6 +78,11 @@ try {
   const mid = ok(await a.db.rpc('my_matches'), 'mine')[0].id;
   step('matches stay hidden until released by hand');
 
+  assert.ok((await b.db.storage.from('blurs').createSignedUrl(a.blur_path, 60)).error);
+  const waiting = ok(await boss.db.rpc('admin_photos'), 'photos').find((p) => p.user_id === a.id);
+  ok(await boss.db.rpc('admin_photo', { who: a.id, n: waiting.slot, file: waiting.path, ok: true, seen: waiting.seen, reason: 'test' }), 'okay');
+  step('a match sees no photo until an admin says okay');
+
   ok(await b.db.storage.from('blurs').createSignedUrl(a.blur_path, 60), 'blur');
   assert.ok((await b.db.storage.from('photos').createSignedUrl(a.path, 60)).error);
   ok(await b.db.rpc('read_prompt', { who: a.id, n: 3 }), 'read');
@@ -111,6 +116,6 @@ try {
     for (const bucket of ['photos', 'blurs', 'selfies']) await root.storage.from(bucket).remove([`${id}/a.jpg`, `${id}/b.jpg`, `${id}/s.jpg`]);
     sql(`delete from login.accounts where id = '${id}'; select 1`);
   }
-  execSync(`docker exec -i supabase_db_Hello-Tiger psql -U postgres -c "delete from public.matches; delete from public.admin_log"`);
+  execSync(`docker exec -i supabase_db_Hello-Tiger psql -U postgres -c "delete from public.matches; alter table public.admin_log disable trigger final; delete from public.admin_log; alter table public.admin_log enable trigger final"`);
 }
 process.exit(0);

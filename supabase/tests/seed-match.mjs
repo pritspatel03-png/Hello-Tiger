@@ -26,7 +26,7 @@ for (const who of [me, her]) for (const [bucket, width] of [['photos', 800], ['b
 const student = (id, name, faculty, year, gender) => `
 insert into profiles (id, first_name, faculty, year, verified) values ('${id}', '${name}', '${faculty}', '${year}', true) on conflict (id) do update set verified = true;
 insert into private_details (user_id, birth_date, adult_confirmed_at, gender, wants, hoping_for, free_slots, contact) values ('${id}', '2003-01-01', now(), '${gender}', '{Everyone}', 'Something real', '{1,2}', '@made.up') on conflict (user_id) do nothing;
-insert into photos values ('${id}', 1, '${id}/a.jpg', '${id}/a.jpg') on conflict do nothing;
+insert into photos (user_id, slot, path, blur_path, okayed_at) values ('${id}', 1, '${id}/a.jpg', '${id}/a.jpg', now()) on conflict do nothing;
 insert into prompts (user_id, slot, question, answer) values ('${id}', 1, 'My 2 AM donair order is', 'Extra sauce. Always.'), ('${id}', 2, 'Green flag: you bring', 'Snacks to the library'), ('${id}', 3, 'Teach me to skate and I’ll teach you', 'How to fold a fitted sheet') on conflict do nothing;`;
 sql(`${student(me, 'Sam', 'Arts', '2nd', 'Man')}${student(her, 'Robin', 'Science', '3rd', 'Woman')}
 insert into matches (a, b, reasons, released_at, expires_at) values (least('${me}', '${her}')::uuid, greatest('${me}', '${her}')::uuid, '{You''re both looking for something real}', now(), now() + interval '48 hours');
