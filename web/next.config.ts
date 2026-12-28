@@ -26,8 +26,8 @@ const test = (process.env.NEXT_PUBLIC_SITE_URL ?? '').endsWith('.vercel.app');
 
 const config: NextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['@tensorflow/tfjs', 'nsfwjs'],
-  outputFileTracingIncludes: { '/api/**/*': ['./public/email/*.png'] }, // pictures inside emails, see lib/server.ts
+  serverExternalPackages: ['@tensorflow/tfjs', '@tensorflow/tfjs-backend-wasm', 'nsfwjs'],
+  outputFileTracingIncludes: { '/api/**/*': ['./public/email/*.png'], '/api/photo': ['./node_modules/@tensorflow/tfjs-backend-wasm/dist/*.wasm'], '/api/cron': ['./node_modules/@tensorflow/tfjs-backend-wasm/dist/*.wasm'] }, // pictures inside emails, see lib/server.ts
   async headers() {
     return [
       // Next.js already keeps its own files for a year. These are ours: change the file name when the file changes

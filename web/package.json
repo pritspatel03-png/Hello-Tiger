@@ -13,6 +13,7 @@
     "@daily-co/daily-js": "^0.96.0",
     "@supabase/supabase-js": "^2.121.0",
     "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.22.0",
     "buffer": "^6.0.3",
     "ical.js": "^2.2.1",
     "next": "16.5.3",
