@@ -92,7 +92,8 @@ check('admin needs the authenticator number', claims(fresh.access).aal === 'aal1
 const boss = await go('two-step', { code: num }, { token: fresh.access });
 check('the right number gives admin access, once', boss.status === 200 && claims(boss.access).aal === 'aal2' && (await go('two-step', { code: num }, { token: fresh.access })).status === 400);
 check('it cannot be swapped for a new authenticator', (await go('two-step-start', {}, { token: fresh.access })).status === 403);
-check('admin release works with our token, and not without the number', (await fetch(DB_URL + '/rpc/admin_release', { method: 'POST', headers: { Authorization: 'Bearer ' + boss.access, 'Content-Type': 'application/json', apikey: process.env.PUBLIC_KEY ?? '' }, body: '{"reason":"test"}' })).status === 200 && (await fetch(DB_URL + '/rpc/admin_release', { method: 'POST', headers: { Authorization: 'Bearer ' + fresh.access, 'Content-Type': 'application/json', apikey: process.env.PUBLIC_KEY ?? '' }, body: '{"reason":"test"}' })).status >= 400);
+const press = async (t) => (await fetch(DB_URL + '/rpc/admin_release', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json', apikey: process.env.PUBLIC_KEY ?? '' }, body: '{"reason":"test"}' })).text();
+check('admin release opens with our token, and not without the number', /^\d+$|Nothing to release/.test(await press(boss.access)) && (await press(fresh.access)).includes('not available'));
 check('the authenticator secret is locked in the database', !sql('select secret_locked from login.two_step').includes(/secret=(\w+)/.exec(link)[1]));
 
 check('deleting needs the password again', (await go('delete', { password: 'nope nope nope' }, { token: fresh.access })).status === 400);
