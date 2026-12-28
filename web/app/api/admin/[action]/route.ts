@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { asStudent, leaveLink, mailer, no, note, secretClient, student } from '@/lib/server';
+import { allow, asStudent, leaveLink, mailer, no, note, secretClient, student } from '@/lib/server';
 
 export const maxDuration = 300, preferredRegion = 'yul1';
 // The admin steps that end in an email or a file. Everything else the page asks the database directly.
@@ -56,7 +56,9 @@ const address = async (who: string) => { const { data } = await secretClient().r
 const tell = async (who: string, what: (typeof NOTICE)[number], why: string) => note(await address(who), what, { reason: why });
 
 export async function POST(req: Request, { params }: { params: Promise<{ action: string }> }) {
-  if (!(await student(req))) return no('Log in again.', 401);
+  const who = await student(req);
+  if (!who) return no('Log in again.', 401);
+  if (!(await allow(`admin:${who}`, 300, 600))) return no('Slow down a little.', 429);
   const { action } = await params; if (!Object.hasOwn(shapes, action)) return no('Not here.', 404);
   const what = action as keyof typeof shapes, db = asStudent(req);
   // before the body is even read: a student learns nothing here, not even what the fields are called

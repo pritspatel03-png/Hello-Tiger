@@ -447,7 +447,8 @@ create or replace function public.login_tidy() returns void language sql securit
   delete from login.refresh where used_at < now() - interval '7 days' and created_at < now() - interval '7 days';
   delete from login.sessions where ended_at < now() - interval '30 days' or expires_at < now();
   update public.profiles set status = 'active', suspended_until = null where status = 'suspended' and suspended_until < now();
-  delete from login.hits where bucket < floor(extract(epoch from now() - interval '1 day') / 600)::bigint and key like '%/600' $$;
+  delete from login.hits where bucket < floor(extract(epoch from now() - interval '1 day') / 600)::bigint and key like '%/600';
+  delete from login.hits where bucket < floor(extract(epoch from now() - interval '1 hour') / 60)::bigint and key like '%/60' $$;
 create or replace function public.unused_files() returns jsonb language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(jsonb_build_array(bucket_id, name)), '[]') from (
     select o.bucket_id, o.name from storage.objects o where o.bucket_id = 'photos' and o.created_at < now() - interval '1 hour'

@@ -1,9 +1,11 @@
-import { asStudent, email, mailer, need, no, push, student } from '@/lib/server';
+import { allow, asStudent, email, mailer, need, no, push, student } from '@/lib/server';
 
 export const maxDuration = 300;
 // Sends "Your matches are here" to phones, then by email. The database only hands out either list to an admin with two-step login.
 export async function POST(req: Request) {
-  if (!(await student(req))) return no('Log in again.', 401);
+  const who = await student(req);
+  if (!who) return no('Log in again.', 401);
+  if (!(await allow(`push:${who}`, 5, 600))) return no('Slow down a little.', 429);
   const db = asStudent(req), tokens = await db.rpc('admin_push_tokens');
   if (tokens.error) return no('Not here.', 403);
   const sent = await push(tokens.data as string[], 'Your matches are here');

@@ -411,4 +411,8 @@ await db.query('select login_delete($1)', [NEW]);
 check('deleting an account leaves only its number in the requests', (await boss('select admin_requests() r'))[0].r.done.some((x) => x.kind === 'delete') && (await db.query('select account from data_requests where account is not null')).rows.length === 0);
 await boss(`select admin_new_phone($1, 'lost it')`, [BOSS]);
 check('a new phone logs that it happened', (await lines('new phone')) === 1);
+await db.query(`select set_config('request.jwt.claims', $1, false)`, [JSON.stringify({ sub: ANA, role: 'authenticated' })]);
+let saves = 0; try { for (; saves < 300; saves++) await db.query('select public.before_request()'); } catch (e) { check('the 121st save in a minute is refused with a 429', saves >= 120 && saves <= 240 && e.code === 'PGRST' && e.detail.includes('429')); }
+check('and the loop was stopped', saves < 300);
+await db.exec('begin read only'); check('reading is never counted', await db.query('select public.before_request()').then(() => true, () => false)); await db.exec('rollback');
 console.log(bad ? `\n${bad} FAILED` : '\nAll attacks stopped.'); process.exit(bad ? 1 : 0);
