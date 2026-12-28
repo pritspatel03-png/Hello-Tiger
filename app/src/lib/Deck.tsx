@@ -43,7 +43,7 @@ export function Deck({ people, bell }: { people: Match[]; bell: ReactNode }) {
       <View style={{ flex: 1 }}><Button kind="plain" label="Pass" disabled={held} onPress={() => say(false)} /></View>
       <Super left={supers?.remaining} name={m.name} disabled={held || !can} onPress={() => say(true, true)} />
       <View style={{ flex: 1.6 }}><Button label="Yes, let’s talk" disabled={held} onPress={() => say(true)} /></View>
-    </View><P dim small center>{can || !supers ? `Swipe up to superlike. ${m.name} will know, and you’ll be on top.` : `No superlikes left${supers.next_at ? ` until ${weekday(new Date(supers.next_at))}` : ''}.`}</P></>}>
+    </View><P dim small center>{can || !supers ? `Swipe up to superlike. ${m.name} will know.` : `No superlikes left${supers.next_at ? ` until ${weekday(new Date(supers.next_at))}` : ''}.`}</P></>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><P bold>{people.length === 1 ? 'Last one' : `${people.length >= 50 ? '50+' : people.length} to answer`}</P>{bell}</View>
       <View ref={box} collapsable={false} style={{ flex: 1 }}>
         {next && <Animated.View key={next.id} style={[fill, under]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"><Card m={next} /></Animated.View>}
@@ -64,6 +64,7 @@ function Card({ m }: { m: Match }) {
   return (
     <View style={{ flex: 1, borderRadius: 34, overflow: 'hidden', backgroundColor: '#4a2a10', borderWidth: m.superliked ? 5 : 0, borderColor: '#ffc233' }}>
       <PrivatePhoto bucket="blurs" path={p?.photos[0]?.blur_path} label={`${m.name}, blurry`} blur={8} style={{ width: '100%', height: '100%' }} />
+      {p && !p.photos[0] && <NoPhoto name={m.name} />}
       <Shade />
       <View style={{ position: 'absolute', left: 20, right: 20, bottom: 20, gap: 4 }}>
         {m.superliked && <Superliked />}
@@ -75,6 +76,8 @@ function Card({ m }: { m: Match }) {
     </View>
   );
 }
+/** Their photo is still waiting for a person to check it */
+export const NoPhoto = ({ name }: { name: string }) => <View pointerEvents="none" style={[fill, { alignItems: 'center', paddingTop: 70, gap: 6 }]}><Text accessibilityElementsHidden style={{ fontFamily: font.title, fontSize: 140, lineHeight: 180, textTransform: 'uppercase', color: '#8a5a24' }}>{name[0]}</Text><Text style={{ fontFamily: font.semi, fontSize: 15, color: c.onDark }}>Photo on its way</Text></View>;
 export const Superliked = () => <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: '#ffc233' }}><Icon name="star" size={16} color={c.onGold} on /><Text style={{ fontFamily: font.heavy, fontSize: 14, color: c.onGold }}>Superliked you</Text></View>;
 /** The star, with how many are left this week */
 export function Super({ left, name, disabled, onPress }: { left?: number; name: string; disabled: boolean; onPress: () => unknown }) {

@@ -56,7 +56,7 @@ function Body({ m, mine, name, onHeart }: Props) {
       <View style={{ minWidth: 250, borderRadius: 26, padding: 18, gap: 6, backgroundColor: c.pine }}>
         <Text style={{ fontFamily: font.bold, fontSize: 15, color: c.onDark }}>{longDay(p.at)}, {clock(p.at)}</Text><Title size={32} color={c.onDark}>{p.idea}</Title><Text style={{ fontFamily: font.body, fontSize: 15, color: c.onDark }}>{p.place}</Text>
         <View style={{ height: 4 }} />
-        {m.hearted ? <><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Icon name="check" size={20} color="#ffc233" line={2.6} /><Text style={{ fontFamily: font.heavy, fontSize: 17, color: '#ffc233' }}>It’s a date.</Text></View><Button kind="onPine" icon="cal" tall={48} label="Add to Google Calendar" onPress={() => addToGoogle(p)} /></>
+        {m.hearted ? <><View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}><Icon name="check" size={20} color="#ffc233" line={2.6} /><Text style={{ fontFamily: font.heavy, fontSize: 17, color: '#ffc233' }}>It’s a date.</Text></View><Button kind="onPine" icon="cal" tall={48} label="Google Calendar" onPress={() => addToGoogle(p)} /></>
           : mine ? <Text style={{ fontFamily: font.semi, fontSize: 15, color: c.onDark }}>Waiting for {name}</Text> : m.id ? <Button label="I’m in" onPress={() => onHeart?.(m.id!, true)} /> : null}
       </View>
     );

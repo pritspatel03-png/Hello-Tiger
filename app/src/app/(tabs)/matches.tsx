@@ -7,7 +7,7 @@ import { EmptyState } from '@/empty/EmptyState';
 import { warm } from '@/lib/cache';
 import { loadPerson, personKey, useMatches, usePerson, useShow, type Match } from '@/lib/data';
 import { usePageChange } from '@/lib/PageChange';
-import { Superliked } from '@/lib/Deck';
+import { NoPhoto, Superliked } from '@/lib/Deck';
 import { PrivatePhoto } from '@/lib/Private';
 import { left } from '@/lib/time';
 import { Button, c, deal, font, Icon, P, Page, Skeleton, Title } from '@/lib/ui';
@@ -53,6 +53,7 @@ function MatchCard({ m, k, pos, on, onPress, onIn }: { m: Match; k: number; pos:
     <Animated.View style={st}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${on ? 'Open' : 'Show'} ${m.name}${m.superliked ? ', superliked you' : ''}`} onPressIn={onIn} onPress={onPress} style={{ width: W, height: 370, borderRadius: 34, overflow: 'hidden', backgroundColor: '#4a2a10', borderWidth: m.superliked ? 5 : 0, borderColor: '#ffc233' }}>
         <PrivatePhoto bucket="blurs" path={p?.photos[0]?.blur_path} label={`${m.name}, blurry`} blur={8} style={{ width: '100%', height: '100%' }} />
+        {p && !p.photos[0] && <NoPhoto name={m.name} />}
         <View style={{ position: 'absolute', left: 18, top: 18, borderRadius: 12, paddingHorizontal: 13, paddingVertical: 8, backgroundColor: 'rgba(20, 17, 10, 0.8)' }}><Text style={{ fontFamily: font.bold, fontSize: 14, color: c.onDark }}>{m.faculty}</Text></View>
         {m.superliked && <View style={{ position: 'absolute', left: 14, bottom: 14 }}><Superliked /></View>}
         {m.mutual && <View style={{ position: 'absolute', right: 14, bottom: 14, width: 44, height: 44, borderRadius: 16, backgroundColor: c.gold, alignItems: 'center', justifyContent: 'center' }}><Icon name="heart" color={c.onGold} /></View>}
