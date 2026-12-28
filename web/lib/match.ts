@@ -10,7 +10,8 @@ const FLOOR = 0.45; // below this we'd rather say "no match" than pretend
 
 // Question ids match app/src/lib/quiz.ts. weight: how much it matters. scale: answers are ordered, so neighbours half count.
 // say: what we tell both people when they answered alike. No say = never mentioned.
-const Q: Record<number, { weight: number; scale?: boolean; say?: string }> = {
+type Table = Record<number, { weight: number; scale?: boolean; say?: string }>;
+const Q: Table = {
   1: { weight: 1, say: 'Same plan for a February Quad crossing' }, 2: { weight: 1, say: 'Same Killam habits' },
   3: { weight: 2, say: 'You say sorry the same way' }, 4: { weight: 2, say: 'Your Fridays look alike' },
   5: { weight: 2, scale: true, say: 'You text at the same pace' }, 6: { weight: 2, scale: true, say: 'You plan things the same way' },
@@ -34,11 +35,15 @@ function hope(a: string | null, b: string | null) {
 }
 const YEARS = ['1st', '2nd', '3rd', '4th', '5th+', 'Grad'];
 
-export function score(a: Student, b: Student): { score: number; reasons: string[] } {
+/** What an admin changed in the quiz editor. New words are a new question, so its old order and its old reason no longer fit. */
+export type Quiz = { id: number; weight: number; edited: boolean }[];
+const table = (quiz: Quiz): Table => ({ ...Q, ...Object.fromEntries(quiz.map((x) => [x.id, x.edited ? { weight: x.weight } : { ...Q[x.id], weight: x.weight }])) });
+
+export function score(a: Student, b: Student, T = Q): { score: number; reasons: string[] } {
   let got = 0, total = 0;
   const same: { weight: number; say: string }[] = [];
   for (const id in a.answers) {
-    const q = Q[+id], x = a.answers[id], y = b.answers[id];
+    const q = T[+id], x = a.answers[id], y = b.answers[id];
     if (!q || !y) continue;
     const gap = Math.abs(x[0] - y[0]);
     got += q.weight * (gap === 0 ? 1 : q.scale && gap === 1 ? 0.5 : 0);
@@ -62,7 +67,8 @@ const key = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 // Nobody gets more than 3, so nobody is shown to more than 3. Blocked pairs never match.
 // Fairness: everyone gets a first match before anyone gets a second.
-export function match(students: Student[], blocked: [string, string][] = [], crushes: [string, string][] = []): Pair[] {
+export function match(students: Student[], blocked: [string, string][] = [], crushes: [string, string][] = [], quiz: Quiz = []): Pair[] {
+  const T = table(quiz);
   const by = new Map(students.map((s) => [s.id, s]));
   const no = new Set(blocked.map(([a, b]) => key(a, b)));
   const all: Pair[] = [];
@@ -70,7 +76,7 @@ export function match(students: Student[], blocked: [string, string][] = [], cru
     for (let j = i + 1; j < students.length; j++) {
       const a = students[i], b = students[j];
       if (!likes(a, b) || !likes(b, a) || no.has(key(a.id, b.id))) continue;
-      const s = score(a, b);
+      const s = score(a, b, T);
       if (s.score >= FLOOR) all.push({ a: a.id, b: b.id, ...s });
     }
   }
@@ -85,7 +91,7 @@ export function match(students: Student[], blocked: [string, string][] = [], cru
   for (const [x, y] of crushes) {
     const a = by.get(x), b = by.get(y);
     if (a && b && x !== y && !no.has(key(x, y)) && !chosen.has(key(x, y)) && deg(x) < MAX && deg(y) < MAX)
-      add({ a: x, b: y, ...score(a, b), reasons: ['You added each other as a secret crush'], crush: true });
+      add({ a: x, b: y, ...score(a, b, T), reasons: ['You added each other as a secret crush'], crush: true });
   }
   for (let round = 1; round <= MAX; round++)
     for (const p of all) if (deg(p.a) < round && deg(p.b) < round && !chosen.has(key(p.a, p.b))) add(p);

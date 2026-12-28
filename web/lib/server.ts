@@ -1,9 +1,9 @@
 import 'server-only';
-import { createPublicKey, verify } from 'node:crypto';
+import { createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
 import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
-import { createTransport } from 'nodemailer';
-import { email as write } from './emails';
+import { createTransport, type SendMailOptions } from 'nodemailer';
+import { email as write, plain, type Plain } from './emails';
 
 export const need = (n: string) => { const v = process.env[n]; if (!v) throw new Error('Missing ' + n); return v; };
 const dev = process.env.NODE_ENV !== 'production';
@@ -30,10 +30,20 @@ export async function email(to: string, kind: Parameters<typeof write>[0], fill:
   // the pictures travel inside the email: Outlook hides pictures from the web until someone allows them. next.config.ts ships the files
   const files = new Set<string>(), body = html.replace(/src="[^"]*\/email\/(\w+)\.png"/g, (_, f: string) => { files.add(f); return `src="cid:${f}@hello-tiger"`; });
   const attachments = [...files].map((f) => ({ filename: f + '.png', path: join(process.cwd(), 'public', 'email', f + '.png'), cid: f + '@hello-tiger', contentDisposition: 'inline' as const }));
+  return post(to, kind, { subject, html: body, text, attachments }, via);
+}
+/** The emails without pictures: about someone's account, their data, and the launch. */
+export const note = (to: string, kind: Plain, fill: Parameters<typeof plain>[1], o: { foot?: string[]; headers?: Record<string, string>; via?: ReturnType<typeof mailer> } = {}) => post(to, kind, { ...plain(kind, fill, o.foot), headers: o.headers }, o.via);
+async function post(to: string, kind: string, mail: SendMailOptions, via?: ReturnType<typeof mailer>) {
+  const ok = await send(to, mail, via);
+  await secretClient().rpc('count_email', { p_kind: kind, p_ok: ok }).then(() => {}, () => {}); // a lost count must not lose an email
+  return ok;
+}
+async function send(to: string, mail: SendMailOptions, via?: ReturnType<typeof mailer>) {
   // zz000... are the made-up students from supabase/tests, so nothing goes to the real dal.ca
-  if (dev && (!process.env.SMTP_PASS || /^zz000/.test(to))) { console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`); return true; }
+  if (dev && (!process.env.SMTP_PASS || /^zz000/.test(to))) { console.log(`\n--- email (your computer only) ---\n${mail.subject}\n${mail.text}\n---`); return true; }
   try {
-    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, html: body, text, attachments });
+    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, ...mail });
     return true;
   } catch (e) { console.error('email failed', (e as { code?: string }).code ?? 'unknown'); return false; } // the full error can hold an address
 }
@@ -41,7 +51,7 @@ export async function email(to: string, kind: Parameters<typeof write>[0], fill:
 /** Removes a deleted student's files at once. If this fails, the hourly clean-up finds them. */
 export async function wipe(account: string) {
   const store = secretClient().storage;
-  for (const bucket of ['photos', 'blurs', 'selfies', 'voice']) for (let n = 0; n < 50; n++) {
+  for (const bucket of ['photos', 'blurs', 'selfies', 'voice', 'exports']) for (let n = 0; n < 50; n++) {
     const { data } = await store.from(bucket).list(account, { limit: 100 });
     if (!data?.length || (await store.from(bucket).remove(data.map((f) => `${account}/${f.name}`))).error) break;
   }
@@ -75,4 +85,12 @@ export async function ring() {
   const { data, error } = await secretClient().rpc('take_alerts');
   if (error) throw new Error('take_alerts');
   return push(data as string[], 'New message');
+}
+
+/** The unsubscribe link. Signed, so nobody can take someone else off the list. */
+const mark = (e: string) => createHmac('sha256', need('LOGIN_CODE_KEY')).update('leave|' + e).digest('base64url');
+export const leaveLink = (e: string) => `${need('NEXT_PUBLIC_SITE_URL')}/leave?t=${Buffer.from(e).toString('base64url')}.${mark(e)}`;
+export function whoLeaves(t: string) {
+  const [e, k] = t.split('.'), who = Buffer.from(e ?? '', 'base64url').toString(), want = Buffer.from(mark(who)), got = Buffer.from(k ?? '');
+  return want.length === got.length && timingSafeEqual(want, got) ? who : null;
 }

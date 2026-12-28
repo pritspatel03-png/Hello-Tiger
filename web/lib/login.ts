@@ -4,7 +4,7 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, createPrivate
 
 export type SigningKey = { kty: string; crv: string; x: string; y: string; d: string; kid: string };
 
-export type Mail = { to: string; kind: 'code' | 'known' | 'changed'; code?: string; purpose?: string };
+export type Mail = { to: string; kind: 'code' | 'known' | 'changed' | 'locked'; code?: string; purpose?: string };
 export type Setup = {
   dbUrl: string; dbKey: string;        // https://xxx.supabase.co/rest/v1 and the secret key
   signingKey: SigningKey;              // the ES256 key you made and imported into Supabase
@@ -77,7 +77,7 @@ export function makeLogin(o: Setup) {
         return reply({ sent: true });
       };
       const checkCode = async (purpose: string, e = email()) => { const c = text('code').replace(/\D/g, ''), who = c.length === 6 ? await db('check_code', { p_email: e, p_purpose: purpose, p_hash: codeHash(e, purpose, c) }) : null; if (!who) throw new Stop(400, BAD_CODE); return who as string; };
-      const tryPassword = async (e: string) => { const [a] = (await db('password_begin', { p_email: e })) as { account: string; pass_hash: string }[]; if (!(await checkPassword(text('password'), a?.pass_hash))) throw new Stop(400, WRONG); await db('password_ok', { p_account: a!.account }); return a!.account; };
+      const tryPassword = async (e: string) => { const [a] = (await db('password_begin', { p_email: e })) as { account: string; pass_hash: string }[]; if (!(await checkPassword(text('password'), a?.pass_hash))) { later(async () => { for (const to of (await db('wrong', { p_email: e })) as string[]) await o.send({ to, kind: 'locked' }); }); throw new Stop(400, WRONG); } await db('password_ok', { p_account: a!.account }); return a!.account; };
       const oldToken = () => (web ? /(?:^|; )__Secure-ht=([\w-]{43})(?:;|$)/.exec(req.headers.get('cookie') ?? '')?.[1] : text('refresh')) || '';
       const me = async () => {
         const [h, p, s] = (req.headers.get('authorization') ?? '').replace('Bearer ', '').split('.'); if (!h || !p || !s) throw new Stop(401, 'Log in again.');

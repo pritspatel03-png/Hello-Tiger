@@ -1,6 +1,6 @@
 import { after } from 'next/server';
 import { makeLogin, type Mail } from '@/lib/login';
-import { email, ip, isHuman, need, wipe } from '@/lib/server';
+import { email, ip, isHuman, need, note, wipe } from '@/lib/server';
 
 export const runtime = 'nodejs', preferredRegion = 'yul1'; // Montréal, next to the database
 // known = signed up with an email that already has an account. Otherwise the code's purpose names the email
@@ -10,6 +10,6 @@ let ready: ReturnType<typeof makeLogin> | undefined;
 const login = () => (ready ??= makeLogin({
   dbUrl: need('NEXT_PUBLIC_SUPABASE_URL') + '/rest/v1', dbKey: need('SUPABASE_SECRET_KEY'), signingKey: JSON.parse(need('LOGIN_SIGNING_KEY')),
   codeKey: need('LOGIN_CODE_KEY'), lockKey: need('LOGIN_LOCK_KEY'), site: need('NEXT_PUBLIC_SITE_URL'),
-  ip, isHuman, wipe, later: (job) => after(job), send: async (m) => { await email(m.to, kind(m), { code: m.code }); },
+  ip, isHuman, wipe, later: (job) => after(job), send: async (m) => { if (m.kind === 'locked') await note(m.to, 'locked', {}); else await email(m.to, kind(m), { code: m.code }); },
 }));
 export const POST = async (r: Request, { params }: { params: Promise<{ action: string }> }) => login()(r, (await params).action);

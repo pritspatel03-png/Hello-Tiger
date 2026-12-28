@@ -28,4 +28,8 @@ assert.ok(out.every((p) => p.crush || (likes(by.get(p.a)!, by.get(p.b)!) && like
 assert.ok(isBlocked(x, y) || out.some((p) => p.crush), 'mutual crush is matched');
 assert.ok(out.every((p) => p.reasons.length <= 3));
 
+const twin = (id: string, gender: string, wants: string[]): Student => ({ id, gender, wants, year: '1st', hopingFor: 'Something real', free: [1], answers: { 20: [0, 1], 16: [1, 1] } });
+const two = (quiz: Parameters<typeof match>[3]) => match([twin('a', 'Man', ['Women']), twin('b', 'Woman', ['Men'])], [], [], quiz)[0].reasons;
+assert.ok(two([]).includes('The same thing matters most to you both') && !two([{ id: 20, weight: 3, edited: true }]).includes('The same thing matters most to you both'), 'a rewritten question loses its old reason');
+
 console.log(`ok: ${out.length} pairs, ${people.length - count.size} of ${people.length} with nobody, ${[...count.values()].filter((n) => n === 3).length} with three, ${Date.now() - t} ms`);

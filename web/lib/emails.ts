@@ -1,6 +1,8 @@
 // Outlook's dark mode marks what it recoloured: data-ogsc for text, data-ogsb for backgrounds. The rules below undo both together, never one alone, so text stays readable.
 // Every email Hello Tiger sends. Copy to web/lib/emails.ts, and the pictures in emails/images/ to web/public/email/.
 export type Kind = 'confirm' | 'signup' | 'known' | 'login' | 'reset' | 'delete' | 'changed' | 'matches';
+/** Written by a person or about one: no pictures, only words */
+export type Plain = 'warned' | 'suspended' | 'banned' | 'active' | 'selfie' | 'locked' | 'data' | 'launch';
 type Fill = { site: string; name?: string; link?: string; code?: string };
 const safe = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 export function email(kind: Kind, v: Fill) {
@@ -50,3 +52,25 @@ const all: Record<Kind, { subject: string; text: string; html: string }> = {
     "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n<meta name=\"color-scheme\" content=\"light only\">\n<meta name=\"supported-color-schemes\" content=\"light only\">\n<title>Hello Tiger</title>\n<style>\n  body{margin:0;padding:0;background:#ffffff}\n  img{border:0;display:block;max-width:100%;height:auto}\n  td[data-ogsc],p[data-ogsc],b[data-ogsc]{color:#16130d!important}\n  body[data-ogsb],table[data-ogsb]{background:#ffffff!important}\n  td.code[data-ogsb]{background:#ffc42e!important}\n  @media (max-width:480px){.pad{padding:18px 16px 30px!important}}\n</style>\n</head>\n<body bgcolor=\"#ffffff\" style=\"margin:0;padding:0;background:#ffffff\">\n<div style=\"display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:#ffffff\">you have 48 hours</div>\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" bgcolor=\"#ffffff\"><tr><td align=\"left\">\n<!--[if mso]><table role=\"presentation\" width=\"600\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\"><tr><td><![endif]-->\n<table role=\"presentation\" width=\"100%\" cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"max-width:600px\"><tr>\n<td class=\"pad\" align=\"left\" style=\"padding:24px 24px 40px;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.5;color:#16130d\">\n\n<img src=\"{{site}}/email/box.png\" width=\"440\" alt=\"WHO'S IN THERE\" style=\"width:100%;max-width:440px;font-size:30px;font-weight:bold\">\n\n\n<p style=\"margin:20px 0 10px\">hey, your matches are here.</p>\n\n<a href=\"{{link}}\" style=\"display:block;color:#16130d;font-size:22px;font-weight:bold\"><img src=\"{{site}}/email/open.png\" width=\"320\" alt=\"OPEN THE APP\" style=\"width:100%;max-width:320px;margin:4px 0 4px -6px\"></a>\n\n<p style=\"margin:14px 0 14px\">you have <b>48 hours</b>, then they're gone.</p>\n\n<p style=\"margin:0 0 14px\">if you both say yes you can talk. if you pass, they never find out.</p>\n\n<p style=\"margin:0 0 14px;font-size:15px;color:#5c574c\">we don't put names in here, in case someone's looking over your shoulder.</p>\n\n<img src=\"{{site}}/email/bye.png\" width=\"200\" alt=\"hello tiger\" style=\"width:100%;max-width:200px;margin:6px 0 22px -4px\">\n\n<p style=\"margin:0;font-size:12px;line-height:1.55;color:#6d685c\">Hello Tiger is for Dal students 18 and over. Independent student project. Not affiliated with, endorsed by, or operated by Dalhousie University.</p>\n\n</td></tr></table>\n<!--[if mso]></td></tr></table><![endif]-->\n</td></tr></table>\n</body>\n</html>"
   }
 };
+
+const BYE = 'Hello Tiger is for Dal students 18 and over. Independent student project. Not affiliated with, endorsed by, or operated by Dalhousie University.';
+const LOOK = 'think we got it wrong? reply to this email within 14 days and a person will look at it again.';
+const why = (r?: string) => `the reason: ${r}`;
+const PLAIN: Record<Plain, (v: { reason?: string; link?: string; subject?: string; message?: string }) => [subject: string, ...lines: string[]]> = {
+  warned: (v) => ['A warning about your account', 'hey, someone on our team looked at your account. this is a warning. nothing changes for now.', why(v.reason), LOOK],
+  suspended: (v) => ['Your account is paused for 7 days', 'hey, we paused your account for 7 days. it opens again by itself after that.', why(v.reason), LOOK],
+  banned: (v) => ['Your account is closed', 'hey, we closed your account. a person made this decision, not a computer.', why(v.reason), LOOK],
+  active: (v) => ['Your account is open again', 'hey, your account is open again. you can log in like before.', why(v.reason)],
+  selfie: (v) => ['We need a new selfie', 'hey, can you take your selfie check again? open the app and it will ask you. we delete selfies right after we look.', why(v.reason)],
+  locked: () => ['Admin is locked for 15 minutes', 'someone typed a wrong password five times on an admin account, so that account can’t log in with a password for 15 minutes.', 'was it you? wait it out.', 'was it not? open the audit log, and change that account’s password.'],
+  data: (v) => ['Your data is ready', 'hey, you asked for a copy of your data. here it is:', v.link!, 'the link stops working in 24 hours. it opens without a login, so don’t forward this email.'],
+  launch: (v) => [v.subject!, ...v.message!.split(/\n\s*\n/)],
+};
+/** `foot` goes above the disclaimer: the launch email has the unsubscribe link and our mailing address there. */
+export function plain(kind: Plain, v: Parameters<(typeof PLAIN)[Plain]>[0], foot: string[] = []) {
+  const [subject, ...lines] = PLAIN[kind](v), link = (t: string) => safe(t).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" style="color:#16130d">${u}</a>`);
+  return {
+    subject, text: [...lines, ...foot, BYE].join('\n\n'),
+    html: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light only"><title>${safe(subject)}</title></head><body bgcolor="#ffffff" style="margin:0;background:#ffffff"><div style="max-width:560px;padding:28px 24px 40px;font-family:Arial,Helvetica,sans-serif;font-size:17px;line-height:1.5;color:#16130d">${lines.map((l) => `<p style="margin:0 0 14px">${link(l).replace(/\n/g, '<br>')}</p>`).join('')}<p style="margin:24px 0 22px"><b>hello tiger</b></p>${[...foot, BYE].map((l) => `<p style="margin:0 0 8px;font-size:12px;line-height:1.55;color:#6d685c">${link(l)}</p>`).join('')}</div></body></html>`,
+  };
+}
