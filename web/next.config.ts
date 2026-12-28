@@ -26,6 +26,7 @@ const test = (process.env.NEXT_PUBLIC_SITE_URL ?? '').endsWith('.vercel.app');
 
 const config: NextConfig = {
   poweredByHeader: false,
+  outputFileTracingIncludes: { '/api/**/*': ['./public/email/*.png'] }, // pictures inside emails, see lib/server.ts
   async headers() {
     return [
       // Next.js already keeps its own files for a year. These are ours: change the file name when the file changes

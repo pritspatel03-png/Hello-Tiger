@@ -1,5 +1,6 @@
 import 'server-only';
 import { createPublicKey, verify } from 'node:crypto';
+import { join } from 'node:path';
 import { createClient } from '@supabase/supabase-js';
 import { createTransport } from 'nodemailer';
 import { email as write } from './emails';
@@ -26,9 +27,12 @@ export const mailer = (pool = false) => createTransport({
 /** Sends one of the emails in emails.ts. True if the mail server took it. */
 export async function email(to: string, kind: Parameters<typeof write>[0], fill: Omit<Parameters<typeof write>[1], 'site'>, via?: ReturnType<typeof mailer>) {
   const { subject, html, text } = write(kind, { site: need('NEXT_PUBLIC_SITE_URL'), ...fill });
+  // the pictures travel inside the email: Outlook hides pictures from the web until someone allows them. next.config.ts ships the files
+  const files = new Set<string>(), body = html.replace(/src="[^"]*\/email\/(\w+)\.png"/g, (_, f: string) => { files.add(f); return `src="cid:${f}@hello-tiger"`; });
+  const attachments = [...files].map((f) => ({ filename: f + '.png', path: join(process.cwd(), 'public', 'email', f + '.png'), cid: f + '@hello-tiger', contentDisposition: 'inline' as const }));
   if (dev && !process.env.SMTP_PASS) { console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`); return true; }
   try {
-    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, html, text });
+    await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, html: body, text, attachments });
     return true;
   } catch (e) { console.error('email failed', (e as { code?: string }).code ?? 'unknown'); return false; } // the full error can hold an address
 }
