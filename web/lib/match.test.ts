@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { match, type Student } from './match.ts';
+import { match, MAX, type Student } from './match.ts';
 
 let seed = 7;
 const rand = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
@@ -16,10 +16,11 @@ const isBlocked = (a: string, b: string) => blocked.some(([p, q]) => (p === a &&
 
 const t = Date.now();
 const out = match(people, blocked, isBlocked(x, y) ? [] : [[x, y]]);
+const took = Date.now() - t;
 const count = new Map<string, number>();
 for (const p of out) for (const u of [p.a, p.b]) count.set(u, (count.get(u) ?? 0) + 1);
 
-assert.ok([...count.values()].every((n) => n <= 3), 'nobody gets more than 3');
+assert.ok([...count.values()].every((n) => n <= MAX), 'nobody gets more than 20');
 assert.ok(out.every((p) => !isBlocked(p.a, p.b)), 'blocked pairs never match');
 assert.equal(new Set(out.map((p) => [p.a, p.b].sort().join())).size, out.length, 'no pair twice');
 const by = new Map(people.map((p) => [p.id, p]));
@@ -28,4 +29,21 @@ assert.ok(out.every((p) => p.crush || (likes(by.get(p.a)!, by.get(p.b)!) && like
 assert.ok(isBlocked(x, y) || out.some((p) => p.crush), 'mutual crush is matched');
 assert.ok(out.every((p) => p.reasons.length <= 3));
 
-console.log(`ok: ${out.length} pairs, ${people.length - count.size} of ${people.length} with nobody, ${[...count.values()].filter((n) => n === 3).length} with three, ${Date.now() - t} ms`);
+// run it again after a release: nobody meets the same person twice, and the limits hold each time
+const past: Record<string, string[]> = {}, met = new Set<string>();
+for (const run of [1, 2]) {
+  const now = run === 1 ? out : match(people, blocked, [[x, y]], [], past), n = new Map<string, number>();
+  for (const p of now) {
+    const k = [p.a, p.b].sort().join();
+    assert.ok(!met.has(k), 'no pair comes back in a later run'); met.add(k); (past[p.a] ??= []).push(p.b);
+    for (const u of [p.a, p.b]) n.set(u, (n.get(u) ?? 0) + 1);
+  }
+  assert.ok(now.length && Math.max(...n.values()) <= MAX && now.every((p) => !isBlocked(p.a, p.b)), `run ${run} keeps the limits`);
+  console.log(`run ${run}: ${now.length} new pairs, ${people.length - n.size} with nobody new`);
+}
+
+const twin = (id: string, gender: string, wants: string[]): Student => ({ id, gender, wants, year: '1st', hopingFor: 'Something real', free: [1], answers: { 20: [0, 1], 16: [1, 1] } });
+const two = (quiz: Parameters<typeof match>[3]) => match([twin('a', 'Man', ['Women']), twin('b', 'Woman', ['Men'])], [], [], quiz)[0].reasons;
+assert.ok(two([]).includes('The same thing matters most to you both') && !two([{ id: 20, weight: 3, edited: true }]).includes('The same thing matters most to you both'), 'a rewritten question loses its old reason');
+
+console.log(`ok: ${out.length} pairs, ${people.length - count.size} of ${people.length} with nobody, ${[...count.values()].filter((n) => n === MAX).length} with ${MAX}, ${took} ms, ${Math.round(process.memoryUsage().rss / 1e6)} MB`);

@@ -119,13 +119,13 @@ export default function Admin() {
       <h1>{step === 'login' ? 'Admin' : 'Two-step login'}</h1>
       {msg && <p className="err" role="alert">{msg}</p>}
       {step === 'login' ? (
-        <form onSubmit={login} style={{ marginTop: 22 }}>
+        <form method="post" onSubmit={login} style={{ marginTop: 22 }}>
           <label>Dal email<input name="email" type="email" required autoComplete="username" /></label>
           <label>Password<input name="password" type="password" required autoComplete="current-password" /></label>
           <button disabled={busy}>Log in</button>
         </form>
       ) : (
-        <form onSubmit={verify} style={{ marginTop: 22 }}>
+        <form method="post" onSubmit={verify} style={{ marginTop: 22 }}>
           {qr && <><p>Scan this with an authenticator app, once.</p><div style={{ width: 220, padding: 10, background: '#fff', borderRadius: 18, marginBottom: 16 }}><QRCodeSVG value={qr} size={200} title="Two-step login QR code" /></div></>}
           <label>6-digit code<input name="code" inputMode="numeric" pattern="\d{6}" maxLength={6} required autoComplete="one-time-code" /></label>
           <button disabled={busy}>Continue</button>
@@ -218,7 +218,7 @@ export default function Admin() {
             </form>
           </div></>}
 
-        {ready && tab === 'Audit log' && <><h1>Audit log</h1>{log.map((l, i) => <div className="count" key={i}><span>{l.action}<span className="soft"> {l.reason}</span></span><span className="soft">{ago(l.created_at)}</span></div>)}</>}
+        {ready && tab === 'Audit log' && <><h1>Audit log</h1>{!log.length && <Empty art="zen" title="Nothing logged yet." text="Every decision an admin makes shows up here." />}{log.map((l, i) => <div className="count" key={i}><span>{l.action}<span className="soft"> {l.reason}</span></span><span className="soft">{ago(l.created_at)}</span></div>)}</>}
       </main>
     </div>
   );

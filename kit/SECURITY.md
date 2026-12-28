@@ -8,7 +8,7 @@ You hold who students are attracted to, their faces, their private messages and 
 
 | # | Threat | What it looks like here | Stop it with |
 |---|---|---|---|
-| 1 | **Broken access control** | Someone changes an ID in a request and reads another student's chat | Database rules on every table (`starter/schema.sql`), tested by `starter/attack.test.mjs` |
+| 1 | **Broken access control** | Someone changes an ID in a request and reads another student's chat | Database rules on every table (`supabase/migrations/20261224000000_init.sql`), tested by `supabase/tests/attack.test.mjs` |
 | 2 | **Leaked secret key** | The Supabase secret key ends up in GitHub or the browser. It skips every rule | Server only, never `EXPO_PUBLIC_` or `NEXT_PUBLIC_`, secret scanning on, know how to replace it in 5 minutes |
 | 3 | **Your own admin account** | Someone gets your password and sees everyone | Authenticator app, a separate admin login, short sessions, every action logged |
 | 4 | **A match who turns bad** | Harassment, stalking, a fake profile, sharing screenshots | Instant block, human review, no live location, public meeting places, calendar shares that run out |
@@ -21,7 +21,7 @@ You hold who students are attracted to, their faces, their private messages and 
 - **Email bombing.** Someone types a victim's Dal ID again and again. Limit to 3 codes per address per 15 minutes, and add Turnstile. Keep the per-network limit loose, because campus Wi-Fi shares addresses.
 - **Finding out who uses the app.** Sign up, log in and reset must give the same words and take about the same time whether or not the account exists. On a dating app, "this email is registered" is itself a leak.
 - **Leaked passwords.** Our server checks Have I Been Pwned without sending the password. 10 characters or more.
-- **Stolen session.** On phones, the long key sits in the Keychain or Keystore (`starter/mobile/login.ts`). On the website, use HttpOnly, Secure, SameSite=Lax cookies. A password change logs out every other device.
+- **Stolen session.** On phones, the long key sits in the Keychain or Keystore (`app/src/lib/login.ts`). On the website, use HttpOnly, Secure, SameSite=Lax cookies. A password change logs out every other device.
 - **Fake Dal emails.** Check the ending on the server, after lowercasing and trimming. Reject `ab123456@dal.ca.evil.com` and plus signs.
 - **Banned people coming back.** Ban the Dal ID, not just the account. Keep a keyed hash of banned IDs after deletion, and say so in the privacy page.
 
@@ -54,12 +54,12 @@ You hold who students are attracted to, their faces, their private messages and 
 - **Stay current.** A December 2025 flaw let strangers run code on servers with no login. More fixes came during 2026. Install the newest patch of your Next.js line. In early December 2026 that meant at least 16.4.6 or 15.5.29.
 - **Server actions are public web addresses.** Anyone can call them with anything. Check login, permission and input (Zod) in each one.
 - **Sending too much to the browser.** Whatever you pass to a client component can be read, even if you never show it. Pick fields by name. Never pass a whole row.
-- **XSS.** Prompts, names, chats and event titles are text, always. Never `dangerouslySetInnerHTML`. Add the content security policy in `starter/next.config.ts`.
+- **XSS.** Prompts, names, chats and event titles are text, always. Never `dangerouslySetInnerHTML`. Add the content security policy in `web/next.config.ts`.
 - **Someone else's page from the cache.** Every logged-in response is `private, no-store`.
 - **Fake buttons (clickjacking).** `frame-ancestors 'none'`.
 
 ### Links, calendars and files
-- **SSRF: making your server fetch secret addresses.** Calendar links, event links and song links are the risky spots. For Spotify and GIFs, allow only their exact hosts. For calendar links use `starter/safe-fetch.ts`: https only, no private addresses, no redirects, 1 MB, 5 seconds.
+- **SSRF: making your server fetch secret addresses.** Calendar links, event links and song links are the risky spots. For Spotify and GIFs, allow only their exact hosts. For calendar links use `web/lib/safe-fetch.ts`: https only, no private addresses, no redirects, 1 MB, 5 seconds.
 - **Calendar bombs.** An event that repeats forever can freeze the parser. Read 14 days ahead and 500 events, then stop.
 - **Photos.** Accept JPEG, PNG and WebP by looking at the bytes, not the name. Re-save every image: that removes GPS location and hidden code. 8 MB limit. Never SVG from users.
 - **Blurry photos.** The server sends a small blurred copy. If the real photo is on the phone with CSS blur on top, anyone can remove it.
@@ -125,7 +125,7 @@ You hold who students are attracted to, their faces, their private messages and 
 - [ ] Load test passed on the test project, with 10 attackers too
 - [ ] `login.test.mjs` says all checks passed
 - [ ] Supabase's own login is OFF: Authentication, Sign In / Providers, disable email and new sign-ups
-- [ ] Someone who didn't build it has read `starter/login/login.ts` and `login.sql` line by line
+- [ ] Someone who didn't build it has read `web/lib/login.ts` and `login.sql` line by line
 - [ ] Privacy page and both store privacy forms match what the app now does: photos, selfies, chat, calendar, music
 - [ ] Legal clinic has read the privacy page and the terms
 

@@ -19,11 +19,11 @@ app  --short key-->  Supabase: "who is this?"  the privacy rules answer
 
 | File | Where it goes |
 |---|---|
-| `starter/login.sql` | Third migration |
-| `starter/login/login.ts` | `web/lib/login.ts` |
-| `starter/login/route.ts` | `web/app/api/login/[action]/route.ts` |
-| `starter/mobile/login.ts`, `supabase.ts` | `app/src/lib/` |
-| `starter/login/login.test.mjs` | Stays in the kit |
+| `supabase/migrations/20261224000005_login.sql` | Third migration |
+| `web/lib/login.ts` | `web/lib/login.ts` |
+| `web/app/api/login/[action]/route.ts` | `web/app/api/login/[action]/route.ts` |
+| `app/src/lib/login.ts`, `supabase.ts` | `app/src/lib/` |
+| `supabase/tests/login.test.mjs` | Stays in the kit |
 
 ## Set up
 

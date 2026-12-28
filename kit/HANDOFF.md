@@ -1,10 +1,10 @@
 # Hello Tiger: build notes for Claude Code
 
 Design canvas: https://claude.ai/artifact/RcgPLEVRMsD4ssy1BHsp2A (page "Full app")
-`screens/` has the source of every design. `pictures/` has a PNG of each, 390 x 844 for phones, 1280 wide for admin.
+`pictures/` has a PNG of each, 390 x 844 for phones, 1280 wide for admin.
 
 ## How to use this
-1. Read this file, then `screens/StyleGuide.dc.html`.
+1. Read this file, then look at `pictures/StyleGuide.png`.
 2. Build one screen at a time, in the order below. Open its picture and its source, copy the exact sizes, colours and words.
 3. Turn repeated parts into components: Button, IconButton, TopBar, TabBar, Row, OptionButton, Toggle, Rings, GlowTile, PhotoBlur.
 4. After each screen, take a 390 x 844 screenshot and compare it with the picture before moving on.
@@ -20,7 +20,7 @@ Corners: 15 icon button, 18 button, 26 card, 36 big block. Tap targets at least 
 
 ## Rules that must be true in the code
 - 18+ and an active @dal.ca email. The server checks the email ending. Code: 6 digits, 10 minutes.
-- Sign up: Dal email, password, then a code to prove the email. Log in: password, or a code by email. Use our own login in `starter/login` for all of it (LOGIN.md). Never write another way to store a password.
+- Sign up: Dal email, password, then a code to prove the email. Log in: password, or a code by email. Use our own login in `web/lib/login.ts` for all of it (LOGIN.md). Never write another way to store a password.
 - Passwords: 10 characters or more, checked against known leaked passwords. No forced symbols.
 - Forgot password: always show the same message, whether or not the account exists. Code works once, for 10 minutes. A new password logs out every other device.
 - Five wrong passwords pauses password login for 15 minutes. Email code login still works, so nobody can lock someone else out.
@@ -50,12 +50,12 @@ Corners: 15 icon button, 18 button, 26 card, 36 big block. Tap targets at least 
 Dal Security phone number, society names, real events, the web address, the support email.
 
 ## Home page
-`home-page/` is a working page: open `index.html`. **It only asks "are you interested?". Accounts are made in the app, never on the website.**
+`web/home/index.html` is the page. **It only asks "are you interested?". Accounts are made in the app, never on the website.**
 
 `campus.js` is the 3D scene (three.js 0.180.0), modelled from photos: Henry Hicks, the Killam on the right, the SUB on the left, the quad, the turf field and the Northwest Arm. In Next.js, load it in a client component with `dynamic(..., { ssr: false })` and keep the two JPGs as the loading picture. The big tiger is our own logo. Don't swap in the Dalhousie logo or the D on the field without written permission.
 
 The form asks: interested (yes, maybe, not for me), name, student email, age, phone type. "Not for me" hides the rest and only adds one to a count. Under 18 is refused and nothing is saved. To make it save:
-1. Copy `starter/interest/interest.ts` to `web/lib/` and `route.ts` to `web/app/api/interest/`.
+1. Copy `web/lib/interest.ts` to `web/lib/` and `route.ts` to `web/app/api/interest/`.
 2. Put `data-save="/api/interest"` on `<html>`, and add the Turnstile widget inside the form.
 3. Send yourself one, tap the link in the email, and check the row says confirmed. Unconfirmed rows go after 7 days (`login_tidy()`).
 
@@ -65,7 +65,7 @@ Already ran `schema.sql`? In a test project, start fresh. The `interest` table c
 `brand/` has the tiger mark, one-colour versions, app icons, favicon.ico, manifest and the share picture. Put favicon.ico, favicon-32.png, apple-touch-icon.png, icon-*.png and manifest.webmanifest in `public/`, and share-image.png as the Open Graph image. The mark is our own drawing. Never use the Dalhousie, Dal Tigers or DSU logos without written permission.
 
 ## Icons, scenes and empty screens
-Everything is in `empty-screens/EMPTY-SCREENS.md`, with React Native code. Every page that loads data must use `pickState`, so it is never blank and an error never looks empty.
+Everything is in `app/src/empty`. Every page that loads data must use `pickState`, so it is never blank and an error never looks empty.
 SVG files are in `brand/icons/` and `brand/scenes/`. See `pictures/Icons.png` for the full sheet.
 
 ## Motion

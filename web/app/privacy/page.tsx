@@ -8,8 +8,8 @@ export default function Privacy() {
         <li>Your Dal email, first name, faculty, year and birth date.</li>
         <li>Who you want to meet, what you are looking for, and your quiz answers. Used for matching and never shown.</li>
         <li>A scrambled form of your password, and which devices are logged in.</li>
-        <li>If you connect a calendar: only when you are busy, never what for. The key to it is stored locked, and goes when you disconnect it.</li>
-        <li>Your free times and any busy times you add. Private, unless you share your week with one match. Sharing ends by itself on Sunday.</li>
+        <li>If you connect a calendar: only when you are busy, never what for. The key to it is stored locked, and goes when you disconnect it. If you also switch on “Add my dates”, we make one calendar called Hello Tiger dates in your Google account and only write there.</li>
+        <li>Your free times and any busy times you add. Private, unless you share your week. You pick each match who sees it, one by one, and can stop any time. Sharing ends by itself on Sunday.</li>
         <li>Up to three photos, three prompts and optional voice notes. Only your matches see them. The same goes for up to three Spotify links.</li>
         <li>One selfie, which a person on our team compares with your photo. It is deleted when decided, or within 24 hours. No face recognition.</li>
         <li>Secret crushes, stored as a scrambled code.</li>

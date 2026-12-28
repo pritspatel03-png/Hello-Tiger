@@ -1,5 +1,5 @@
 import { timingSafeEqual } from 'node:crypto';
-import { syncDue } from '@/lib/calendar';
+import { syncDates, syncDue } from '@/lib/calendar';
 import { ring, secretClient } from '@/lib/server';
 
 export const maxDuration = 300;
@@ -28,6 +28,7 @@ async function run(req: Request) {
     },
     login: async () => { ok(await db.rpc('login_tidy')); ok(await db.rpc('tidy_alerts')); },
     calendars: syncDue,
+    dates: () => syncDates(),
     alerts: async () => { ok(await db.rpc('queue_events')); await ring(); },
   };
   const failed: string[] = [];

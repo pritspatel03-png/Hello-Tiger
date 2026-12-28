@@ -6,10 +6,10 @@ Hello Tiger is for Dalhousie students only, so there is a ceiling: about 18,000 
 
 | Run | File | What it does |
 |---|---|---|
-| 1st | `starter/schema.sql` | Tables and who may see what |
-| 2nd | `starter/scale.sql` | Indexes, faster rules, size limits, flood limits, time limits |
-| 3rd | `starter/login.sql` | Our own accounts, codes and sessions (LOGIN.md) |
-| 4th | `starter/realtime.sql` | Live chat. Supabase only |
+| 1st | `supabase/migrations/20261224000000_init.sql` | Tables and who may see what |
+| 2nd | `supabase/migrations/20261224000004_scale.sql` | Indexes, faster rules, size limits, flood limits, time limits |
+| 3rd | `supabase/migrations/20261224000005_login.sql` | Our own accounts, codes and sessions (LOGIN.md) |
+| 4th | `supabase/migrations/20261224000006_realtime.sql` | Live chat. Supabase only |
 
 ## What was measured
 
@@ -85,9 +85,9 @@ These can break launch day even with a perfect database. Supabase's own login li
 
 - **Log people in before match day.** Ask everyone to open the app on February 10. Then 9:00 needs no codes and no email.
 - **Never ask again on a timer.** The countdown runs on the phone. At 0:00 wait a random 0 to 5 seconds, then load once. If it fails, wait 2, 4, 8 seconds.
-- **One live channel per phone,** not one per chat. `starter/mobile/chat.ts` does this, and closes it when the app goes to the background.
+- **One live channel per phone,** not one per chat. `app/src/lib/chat.ts` does this, and closes it when the app goes to the background.
 - **Typing dots:** send at most once every 3 seconds.
-- **Keep what you loaded.** `starter/mobile/cache.tsx`, explained in CACHING.md.
+- **Keep what you loaded.** `app/src/lib/cache.tsx`, explained in CACHING.md.
 - **Pictures:** save a 400 px and a 1080 px WebP. Use `expo-image`, which keeps them on the phone.
 - **Long lists:** use FlashList for chat.
 - **Slow jobs go to the background:** matching, emails, push. Never while someone waits.
@@ -115,8 +115,8 @@ Look again only if one of these happens for a week: database over 60% busy, a no
 On the **test** project only. It needs the test project's JWT secret, so never use the live one.
 
 1. Run the first three SQL files.
-2. `psql "<test connection string>" -f kit/starter/load-test/seed.sql` (about a minute here, longer over the internet).
-3. `API_URL=https://xxx.supabase.co/rest/v1 API_KEY=<publishable key> JWT_SECRET=<test secret> STUDENTS=2000 SPREAD=30 node kit/starter/load-test/match-morning.mjs`
+2. `psql "<test connection string>" -f supabase/tests/load/seed.sql` (about a minute here, longer over the internet).
+3. `API_URL=https://xxx.supabase.co/rest/v1 API_KEY=<publishable key> JWT_SECRET=<test secret> STUDENTS=2000 SPREAD=30 node supabase/tests/load/match-morning.mjs`
 4. Again with `STUDENTS=10000 SPREAD=60`, then with `ATTACKERS=10`.
 
 Pass: no errors, and 95% under 500 ms for 2,000 students. If your project has no shared JWT secret, add an HS256 key under JWT signing keys, on the test project only.
@@ -124,7 +124,7 @@ Pass: no errors, and 95% under 500 ms for 2,000 students. If your project has no
 ## Prompts for Claude Code
 
 1. "Read kit/SCALE.md. Make four migrations from schema.sql, scale.sql, login.sql and realtime.sql. Run the attack test. Then show me EXPLAIN ANALYZE for the 10 queries the app uses most, as a normal student."
-2. "Build chat with kit/starter/mobile/chat.ts, TanStack Query and FlashList. Show my message straight away, mark it failed if it doesn't send, and never show it twice when the live copy arrives."
+2. "Build chat with app/src/lib/chat.ts, TanStack Query and FlashList. Show my message straight away, mark it failed if it doesn't send, and never show it twice when the live copy arrives."
 3. "Check every query in app/ and web/: named columns, a limit, an index that fits, no request inside a loop, no polling. List what breaks these rules, then fix it."
 
 ## Sources, checked December 24, 2026

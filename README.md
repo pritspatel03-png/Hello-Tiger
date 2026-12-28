@@ -25,7 +25,7 @@ Copy `.env.example` to `web/.env.local` and `app/.env`, and fill in from `npx su
 
 ```bash
 cd supabase/tests && npm install && npm test   # attack test, no Docker needed
-bash login.sh                                  # login attack test, on a throwaway copy of the local database
+bash login.sh                                  # login and sign-up form tests, on a throwaway copy of the local database
 node lists.test.mjs                            # lists ask no more for 50 rows than for 5, needs supabase start
 node live.test.mjs                             # whole journey, needs supabase start and no matches in the local database
 node seed-match.mjs                            # two made-up students who matched, to click through the app

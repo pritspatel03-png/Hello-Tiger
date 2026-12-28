@@ -1,0 +1,16 @@
+require('./sim.js');require('./levels.js');const {make,clone,step,drive,DT}=TT;
+// Try a step after a short wait, longer waits until it survives; back up a step when stuck
+function run(s,st,w){const c=clone(s);for(const i of drive(c,st,w)){step(c,i);if(c.dead)return [null,c.why];if(c.won)break}return [c,'']}
+function linkSolve(L){ // best first over short pushes of one stick
+  const s0=make(L),W=12,H=s0.P.h;const D=new Map();{let F=s0.P.finish.map(([c,r])=>[c,r]);F.forEach(f=>D.set(f+'',0));let d=0;while(F.length){d++;const G=[];for(const [c,r] of F)for(const [x,y] of [[1,0],[-1,0],[0,1],[0,-1]]){const k=[c+x,r+y]+'';if(D.has(k)||c+x<0||r+y<0||c+x>=W||r+y>=H)continue;const ch=s0.P.g[r+y][c+x];if(ch==='#'||ch==='~'||ch==='o')continue;D.set(k,d);G.push([c+x,r+y])}F=G}}
+  const h=(s)=>s.T.reduce((n,a)=>n+(D.get(Math.floor(a.x/30)+','+Math.floor(a.y/30))??40),0)+Math.max(...s.T.map(a=>D.get(Math.floor(a.x/30)+','+Math.floor(a.y/30))??40));
+  const dirs=[[0,-1],[0,1],[-1,0],[1,0],...(L.steam||L.balls||L.bars?[[0,0]]:[])],ice=L.map.join('').includes('i'),B=[];const put=(f,x)=>{(B[f]=B[f]||[]).push(x)};put(h(s0),[s0,null,0]);const seen=new Set();const q=(s)=>s.T.map(a=>Math.round(a.x/7)+','+Math.round(a.y/7)).join('|')+(dirs.length>4?'|'+Math.round(s.t%(L.steam||5)/.3):'');let n=0;
+  for(let f=0;f<B.length;){if(!B[f]||!B[f].length){f++;continue}const N=B[f].shift(),[s,,g]=N;for(const d of dirs)for(const len of [7,16,34]){if(++n>90000)return null;const c=clone(s);for(let i=0;i<len&&!c.dead&&!c.won;i++)step(c,[[d[0],d[1]],[0,0]]);if(ice)for(let i=0;i<20&&!c.dead&&!c.won;i++)step(c,[[0,0],[0,0]]);if(c.dead)continue;const M=[c,N,g+1,['p',d[0],d[1],len]];if(c.won){const p=[];for(let m=M;m[3];m=m[1])p.unshift(m[3]);return p}const k=q(c);if(seen.has(k))continue;seen.add(k);const v=Math.round(h(c)+(g+1)*.35);put(v,M);if(v<f)f=v}}return null}
+const T1=14;
+const only=process.argv.slice(2).map(Number);let good=0;const res={};
+LEVELS.forEach((L,n)=>{if(only.length&&!only.includes(n+1))return;const t0=Date.now();let out;
+ if(L.solve==='link'){const p=linkSolve(L);out=p?`ok ${p.length} pushes`:'NO';if(p){good++;res[n]={p}}}
+ else if(L.solve==='raft'){out='todo'}
+ else{let best=0,why='',tries=0;const s0=make(L);const go=(s,i,ws)=>{if(s.won)return ws;if(i>=L.solve.length){why='ended, not finished: '+s.T.map(a=>(a.x/30-.5).toFixed(1)+','+(a.y/30-.5).toFixed(1)).join(' ');return null}for(let w=0;w<=7;w+=.25){if(tries++>900)return null;const [c,y]=run(s,L.solve[i],w);if(c){const e=c.T.map((a,k)=>Math.hypot(a.x/30-.5-L.solve[i][k*2],a.y/30-.5-L.solve[i][k*2+1]));if(!c.won&&L.solve[i][0]!=='m'&&L.solve[i][0]!=='r'&&Math.max(...e)>.8){if(i>=best){best=i;why='stuck at '+c.T.map(a=>(a.x/30-.5).toFixed(1)+','+(a.y/30-.5).toFixed(1)).join(' ')}if(w>1)return null;continue}if(i>best){best=i}const r=go(c,i+1,ws.concat([w]));if(r)return r;if(tries>900)return null}else if(i>=best){best=i;why=y}}return null};const r=go(s0,0,[]);if(r){good++;res[n]={w:r};const s=make(L);r.forEach((w,i)=>{for(const x of drive(s,L.solve[i],w))step(s,x)});out='ok '+s.t.toFixed(1)+'s waits '+r.join(' ')}else out=`NO at step ${best} ${JSON.stringify(L.solve[best])}: ${why}`}
+ console.log(n+1,L.name,out,Date.now()-t0+'ms')});
+console.log(good,'solved');

@@ -18,7 +18,7 @@ const salt = randomBytes(16), hash = `scrypt$${salt.toString('base64')}$${scrypt
 const account = (email) => sql(`insert into login.accounts (email, pass_hash) values ('${email}', '${hash}') on conflict (email) do update set pass_hash = excluded.pass_hash, wrong_tries = 0, paused_until = null; select id from login.accounts where email = '${email}'`).split('\n').at(-1);
 const me = account('zz000001@dal.ca'), her = account('zz000002@dal.ca');
 if (sql(`select count(*) from matches where '${me}' in (a, b)`) !== '0') { console.log('passwords set, match already there'); process.exit(); }
-const photo = readFileSync(new URL('../../kit/home-page/campus-phone.jpg', import.meta.url));
+const photo = readFileSync(new URL('./seed/campus-phone.jpg', import.meta.url));
 for (const who of [me, her]) for (const [bucket, width] of [['photos', 800], ['blurs', 20]]) {
   const up = await root.storage.from(bucket).upload(`${who}/a.jpg`, await sharp(photo).resize(width).jpeg().toBuffer(), { contentType: 'image/jpeg', upsert: true });
   if (up.error) throw up.error;

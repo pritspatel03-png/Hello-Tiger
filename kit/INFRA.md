@@ -124,7 +124,7 @@ Everyone arrives at 9:00. Plan for 2,000 people in 30 seconds. SCALE.md has the 
 - **Small fixes:** Expo Updates, in minutes, with no store review. Only for fixes, never to add something the store didn't see.
 - **Anything with new native code:** a store build. Allow days, not hours.
 - **Force an old app to update:** raise `min_version` in `app_config`.
-- Every change goes to test first, then live. `starter/checks.yml` runs the attack test on every change and stops it if one attack gets through.
+- Every change goes to test first, then live. `.github/workflows/checks.yml` runs the attack test on every change and stops it if one attack gets through.
 
 ## Cost, US dollars
 

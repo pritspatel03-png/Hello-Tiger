@@ -25,7 +25,7 @@ To give Apple its best reason to say yes, lead with what's different: one match 
 | Pictures and shapes | react-native-svg, expo-image | Same art as the designs |
 | Data loading | TanStack Query | Caching, retries, instant updates |
 | Database, files, live chat | **Supabase**, Canada region | Rules live inside the database |
-| Login | **Our own**, `starter/login` on Vercel | No Google, no Supabase login (LOGIN.md) |
+| Login | **Our own**, `web/lib/login.ts` on Vercel | No Google, no Supabase login (LOGIN.md) |
 | Server code | **Supabase Edge Functions** | Email, push, GIFs, song links, calendars |
 | Home page and admin | **Next.js** on Vercel, three.js | Admin stays off students' phones |
 | Email | Resend | Codes and match day |
@@ -55,13 +55,6 @@ npx expo install expo-network @shopify/flash-list
 npm i zod @tanstack/react-query @tanstack/react-query-persist-client @tanstack/query-async-storage-persister
 ```
 
-1. Unzip this kit into `hello-tiger/kit/`.
-2. Copy `kit/starter/CLAUDE.md` to the top folder. Claude Code reads it every time.
-3. `npx supabase migration new first`, paste in `kit/starter/schema.sql`. Do the same for `scale.sql`, `login.sql` and `realtime.sql`, in that order. Then `npx supabase start`.
-4. In `kit/starter`: `npm i @electric-sql/pglite && node attack.test.mjs`. It must say "All attacks stopped".
-5. Copy everything in `kit/starter/mobile/` into `app/src/lib/`, and use `layout.tsx` as your root layout.
-6. Copy `kit/starter/.env.example` and fill it in. Check `.gitignore` has `.env*`.
-7. Copy `kit/starter/checks.yml` to `.github/workflows/`.
 8. Make the GitHub repo **private**. Turn on secret scanning and Dependabot.
 9. `cd app && npx expo start`, then open it on your phone.
 
@@ -85,17 +78,6 @@ kit/                    this kit
 
 One per session. Test it on your phone and commit before the next.
 
-1. **Home page.** "Read kit/HANDOFF.md, Home page. Build it in web/ from kit/home-page. Make the form save with starter/interest, as HANDOFF.md says. No sign up on the website. Add the icons and share picture from kit/brand."
-2. **Parts.** "Read kit/screens/StyleGuide.dc.html. In app/src/ui build the theme and every shared part in React Native, with a page that shows them all. Compare with kit/pictures/StyleGuide.png."
-3. **Page changes.** "Read kit/MOTION.md. Set up PageChange and the root layout. Make a test page with one button per page change and run it on my phone."
-4. **Login.** "Read kit/LOGIN.md. Copy starter/login/login.ts to web/lib and route.ts to web/app/api/login/[action]. Don't rewrite them. Then build Sign up, code, Log in, Forgot password, New password and Devices from HANDOFF.md. Follow Login and accounts in SECURITY.md line by line. Test wrong code, old code, sixth try and unknown email."
-5. **Profile.** "Build 18+, preferences, prompts, quiz and free times." *(Add photos and selfie only if you decided on them for February.)*
-6. **Matching.** "Build match/ from doc 04, with a test of 1,500 made-up students. Nobody gets more than 3, nobody is shown to more than 6, blocked pairs never match. Save with released_at empty."
-7. **Match day.** "Read kit/empty-screens/EMPTY-SCREENS.md and use pickState on every page. Build countdown, waiting room, reveal, read then see, mutual and no match. Use only my_matches() and respond()."
-8. **Safety and admin.** "In the app: report, block, privacy, delete account. In web/: the five admin pages, needing an aal2 login. Every action writes to admin_log with a reason."
-9. **Alerts.** "Add push and email. The lock screen only ever says New message or Your matches are here. Never a name."
-10. **Attack it.** "Act as a hostile student with an account. Go through SECURITY.md and try each attack on the local app with two test users. List what worked, with proof. Don't fix anything yet."
-11. **Launch check.** "Run the checklist in SECURITY.md. Show the evidence for each line."
 
 After match day, in this order:
 

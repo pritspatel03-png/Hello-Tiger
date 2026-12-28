@@ -17,7 +17,7 @@ Two rules: **load it when it's needed, and don't ask twice for the same thing.**
 | GIFs, tiger pictures | Until space is needed | Yes | Yes |
 | Devices, date wheel | Always asks | No | No |
 
-Logging out clears all of it. The numbers are in `FRESH` in `starter/mobile/cache.tsx`.
+Logging out clears all of it. The numbers are in `FRESH` in `app/src/lib/cache.tsx`.
 
 ## What loads late
 

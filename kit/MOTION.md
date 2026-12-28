@@ -1,7 +1,5 @@
 # Motion guide
 
-Watch it first: open `preview/index.html`. "Page changes" plays the moves between pages. "Everything" plays the moves inside them.
-
 ## Three rules
 
 1. **It starts where your finger is.** Pages grow from the thing you tapped.
@@ -32,8 +30,8 @@ Watch it first: open `preview/index.html`. "Page changes" plays the moves betwee
 **Back always plays the same change in reverse**, except stripes and heart, which go back as a push. Swiping back from the edge works everywhere.
 
 ### In React Native
-- Push, sheet and tabs come from the navigator. See `starter/mobile/layout.tsx`.
-- Circle, open, heart and stripes come from `starter/mobile/PageChange.tsx`. A colour covers the old page, the page changes underneath, then the colour clears:
+- Push, sheet and tabs come from the navigator. See `app/src/app/_layout.tsx`.
+- Circle, open, heart and stripes come from `app/src/lib/PageChange.tsx`. A colour covers the old page, the page changes underneath, then the colour clears:
 
 ```tsx
 const go = usePageChange();
@@ -43,7 +41,6 @@ go('/matches', 'stripes');
 ```
 
 - For "open", measure the card first with `ref.current.measureInWindow`, and use the card's own colour.
-- `preview/index.html` shows the richer browser version, where the new page itself is cut to the shape. Match its timing, not its code.
 
 ## Moves inside pages
 
@@ -73,7 +70,6 @@ go('/matches', 'stripes');
 | Quiet pages | One slow loop per scene: breathing, snow, a waving paw | 2 to 4 s loop |
 | Loading | Grey shapes, and three tigers hopping. Never a spinner | 0.9 s loop |
 
-Exact values are in the style tag of each file in `screens/`.
 
 ## Haptics
 
