@@ -43,7 +43,7 @@ export function Deck({ people, bell }: { people: Match[]; bell: ReactNode }) {
       <View style={{ flex: 1 }}><Button kind="plain" label="Pass" disabled={held} onPress={() => say(false)} /></View>
       <Super left={supers?.remaining} name={m.name} disabled={held || !can} onPress={() => say(true, true)} />
       <View style={{ flex: 1.6 }}><Button label="Yes, let’s talk" disabled={held} onPress={() => say(true)} /></View>
-    </View><P dim small center>{can || !supers ? `Swipe up to superlike. ${m.name} will know.` : `No superlikes left${supers.next_at ? ` until ${weekday(new Date(supers.next_at))}` : ''}.`}</P></>}>
+    </View><P dim small center>{supers && supers.likes <= 5 ? (supers.likes ? `${supers.likes} ${supers.likes === 1 ? 'yes' : 'yeses'} left today. ` : 'No yeses left today. New ones at midnight. ') : ''}{can || !supers ? `Swipe up to superlike. ${m.name} will know.` : `No superlikes left${supers.next_at ? ` until ${weekday(new Date(supers.next_at))}` : ''}.`}</P></>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><P bold>{people.length === 1 ? 'Last one' : `${people.length >= 50 ? '50+' : people.length} to answer`}</P>{bell}</View>
       <View ref={box} collapsable={false} style={{ flex: 1 }}>
         {next && <Animated.View key={next.id} style={[fill, under]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none"><Card m={next} /></Animated.View>}

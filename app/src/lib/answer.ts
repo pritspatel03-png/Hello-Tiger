@@ -15,8 +15,8 @@ export function useAnswer(m?: Match, stay = false) {
     if (!m) return false;
     setErr('');
     const { data, error } = await (superlike ? supabase.rpc('superlike', { mid: m.id }) : supabase.rpc('respond', { mid: m.id, yes }));
-    if (superlike) void cache.invalidateQueries({ queryKey: ['superlikes'] });
-    if (error) { setErr(error.message === 'no superlikes left' ? 'You’ve used your three superlikes this week.' : 'That didn’t go through. Try again.'); void cache.invalidateQueries({ queryKey: ['matches'] }); return false; }
+    if (yes) void cache.invalidateQueries({ queryKey: ['superlikes'] });
+    if (error) { setErr(error.message === 'no superlikes left' ? 'You’ve used your three superlikes this week.' : error.message === 'no likes left' ? 'That’s your 25 yeses for today. You get new ones at midnight.' : 'That didn’t go through. Try again.'); void cache.invalidateQueries({ queryKey: ['matches'] }); return false; }
     cache.setQueryData<Awaited<ReturnType<typeof loadMatches>>>(['matches'], (x) => x && { ...x, matches: x.matches.map((y) => (y.id === m.id ? { ...y, my_answer: yes } : y)) });
     void cache.invalidateQueries({ queryKey: ['matches'] });
     if (!data) { if (!stay) router.dismissTo('/matches'); return true; }

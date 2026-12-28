@@ -24,8 +24,8 @@ export function useMatches() {
   const q = useQuery({ queryKey: ['matches'], queryFn: loadMatches });
   return { q, matches: q.data?.matches ?? null, released: q.data?.released ?? false, error: q.error, load: async () => { await cache.refetchQueries({ queryKey: ['matches'] }); } };
 }
-/** Three in any seven days. The database counts them. */
-export const useSuperlikes = () => useQuery({ queryKey: ['superlikes'], queryFn: async () => (await got(supabase.rpc('my_superlikes')) as { remaining: number; next_at: string | null }[])[0] ?? { remaining: 0, next_at: null } }).data;
+/** Three superlikes in any seven days, and 25 yeses (`likes`) a day. The database counts them. */
+export const useSuperlikes = () => useQuery({ queryKey: ['superlikes'], queryFn: async () => (await got(supabase.rpc('my_superlikes')) as { remaining: number; next_at: string | null; likes: number }[])[0] ?? { remaining: 0, next_at: null, likes: 0 } }).data;
 export const useMatch = (id?: string) => { const m = useMatches(); return { ...m, match: m.matches?.find((x) => x.id === id) }; };
 
 // ---------- one person ----------

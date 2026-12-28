@@ -341,6 +341,19 @@ check('a week later one comes back', (await left(X)) === 1 && !(await superlike(
 // someone who superliked comes before newer people
 await db.exec(`update matches set released_at = released_at - interval '2 days' where b = '${S[7]}'`); await save([S[7]], S[20]); await admin(`select admin_release('round three')`);
 check('superlikers first, then the newest', (await deck(S[7])).map((m) => m.other).join() === [X, S[20]].join() && (await deck(S[7]))[0].superliked);
+// 25 yeses a day: passes and superlikes don't count, and midnight brings them back
+const likesLeft = async () => (await as(X, 'select likes from my_superlikes()'))[0].likes;
+await db.exec(`update matches set a_yes_at = null, b_yes_at = null`);
+const openMid = async () => (await deck(X)).find((m) => m.my_answer === null)?.id, yes1 = await openMid();
+check('everyone starts the day with 25 yeses', (await likesLeft()) === 25);
+if (yes1) {
+  const fake = Array.from({ length: 25 }, (_, i) => `00000000-0000-4000-8000-0000000009${String(i).padStart(2, '0')}`);
+  await db.exec(fake.map((id, i) => `insert into login.accounts (id, email) values ('${id}', 'ay0009${String(i).padStart(2, '0')}@dal.ca'); insert into profiles (id, first_name, faculty, year) values ('${id}', 'Name', 'Arts', '2nd'); insert into matches (a, b, released_at, a_yes, b_yes, a_yes_at, b_yes_at) values (least('${id}'::uuid, '${X}'::uuid), greatest('${id}'::uuid, '${X}'::uuid), now(), true, true, now(), now());`).join('\n'));
+  check('the 26th yes in a day is refused, and the match stays open', (await likesLeft()) === 0 && (await as(X, 'select respond($1, true)', [yes1])).denied === 'no likes left' && (await openMid()) === yes1);
+  await db.exec(`update matches set a_yes_at = a_yes_at - interval '1 day', b_yes_at = b_yes_at - interval '1 day' where a_yes_at is not null`);
+  check('the next day they are back', (await likesLeft()) === 25 && !(await as(X, 'select respond($1, true)', [yes1])).denied && (await likesLeft()) === 24);
+} else check('there was a match to test the daily limit with', false);
+check('nobody can count for someone else or reset their own', !!(await as(X, `select private.likes_left('${X}')`)).denied && !!(await as(X, 'update matches set a_yes_at = null')).denied);
 await as(S[7], 'select block_user($1)', [X]);
 check('a block hides it, both ways', !(await deck(S[7])).some((m) => m.other === X) && !(await deck(X)).some((m) => m.other === S[7]));
 await as(S[8], `select block_email('xx000010@dal.ca')`);
