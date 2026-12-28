@@ -54,6 +54,7 @@ go('/matches', 'stripes');
 | Code boxes | Each digit pops in. The button lights up on the last | 450 ms |
 | Countdown | Digits roll like an old clock | 1.4 s |
 | Your three | Cards deal in. Swipe, and the name scrambles into the next | 480 ms |
+| Home, matches out | The card follows your finger. Right says yes, left passes, and the next one grows into place | 260 ms |
 | Read, then see | The photo clears one step per prompt | 800 ms |
 | It's mutual | Two photos crash together, heart lands, title stamps | 1.2 s |
 | Your message | Springs up out of the box | 400 ms |

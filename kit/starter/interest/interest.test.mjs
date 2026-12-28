@@ -7,7 +7,7 @@ const good = { want: 'yes', name: 'Alex', email: 'ab100009@dal.ca', age: 20, dev
 const go = async (b, origin = site) => { const r = await form(new Request('https://x/', { method: 'POST', headers: { origin }, body: JSON.stringify(b) })); return { status: r.status, ...(await r.json()) }; };
 let bad = 0, n = 0; const check = (name, ok) => { n++; console.log(ok ? 'ok  ' : 'FAIL', name); if (!ok) bad++; }, rows = () => +sql('select count(*) from public.interest');
 check('another website cannot send it', (await go(good, 'https://evil.test')).status === 403);
-check('only short Dal emails', (await go({ ...good, email: 'a@gmail.com' })).status === 400);
+check('only short Dal emails', (await Promise.all(['a@gmail.com', 'ab123456@gmail.com', 'ab123456@dal.ca.evil.com', 'ab123456@@dal.ca', 'x@y@dal.ca', 'ab12345@dal.ca', 'ab123456', 'first.last@dal.ca'].map((email) => go({ ...good, email })))).every((r) => r.status === 400) && rows() === 0);
 check('under 18 is refused and nothing is saved', (await go({ ...good, age: 17 })).status === 400 && rows() === 0);
 check('missing or odd answers are refused', (await Promise.all([{ age: '20' }, { age: 20.5 }, { device: 'x' }, { agreed: false }, { name: '' }, { name: '<b>' }, { want: 'admin' }].map((x) => go({ ...good, ...x })))).every((r) => r.status === 400) && rows() === 0);
 check('bots are stopped', (await go({ ...good, human: '' })).status === 400 && (await go({ ...good, website: 'x' })).ok && rows() === 0);
@@ -17,7 +17,8 @@ check('it does not make an account', sql(`select count(*) from login.accounts wh
 check('a made-up link does nothing', (await go({ confirm: 'x'.repeat(43) })).status === 400);
 const key = mail[0].link.split('=')[1];
 check('the emailed link confirms, once', (await go({ confirm: key })).ok && sql('select confirmed_at is not null from public.interest') === 't' && (await go({ confirm: key })).status === 400);
-check('nobody can change a confirmed answer', (await go({ ...good, name: 'Evil' })).ok && sql('select first_name from public.interest') === 'Alex' && mail.length === 1);
+check('filling it in again changes nothing until the emailed link is opened', (await go({ ...good, name: 'Sam', want: 'maybe', age: 21, device: 'android' })).ok && sql('select first_name from public.interest') === 'Alex' && mail.length === 2);
+check('then the new answers are saved, still one row and still confirmed', (await go({ confirm: mail[1].link.split('=')[1] })).ok && sql("select concat_ws(',', first_name, want, age, device, confirmed_at is not null, next is null) from public.interest") === 'Sam,maybe,21,android,t,t');
 for (let i = 0; i < 6; i++) await go({ ...good, email: 'ab100010@dal.ca' });
-check('two emails per person in ten minutes at most', mail.length === 3);
+check('two emails per person in ten minutes at most', mail.length === 4);
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nAll ${n} form checks passed.`); process.exit(bad ? 1 : 0);

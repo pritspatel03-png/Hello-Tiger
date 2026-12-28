@@ -29,6 +29,7 @@ bash login.sh                                  # login attack test, on a throwaw
 node lists.test.mjs                            # lists ask no more for 50 rows than for 5, needs supabase start
 node live.test.mjs                             # whole journey, needs supabase start and no matches in the local database
 node seed-match.mjs                            # two made-up students who matched, to click through the app
+node seed-full.mjs                             # 26 made-up students with drawn photos, for every screen. Add "before" to practise the match run
 cd web && npm test                             # matcher on 1,500 made-up students
 cd app && npm test                             # which page shows when loading, empty or broken
 npm run lint                                   # in app/ and in web/

@@ -221,6 +221,8 @@ const no = () => form.want.value === 'Not for me';
 // someone who isn't interested gives no name, email or age
 const shape = () => { $('more').hidden = no(); $('note').hidden = no(); err.textContent = ''; };
 $('want').onchange = shape;
+// @dal.ca is already printed beside the box, so only the letters and numbers before it can be typed
+$('em').oninput = () => { const e = $('em'), v = e.value.toLowerCase().replace(/@.*/, '').replace(/[^a-z0-9]/g, '').slice(0, 8); if (v !== e.value) e.value = v; };
 const problem = (d) => no() ? '' : !d.fn ? 'Add your name.' : !/^[a-z]{2}\d{6}$/.test(d.em) ? 'Use your short Dal email, like ab123456.' : !/^\d{2}$/.test(d.age) ? 'Add your age.' : +d.age < 18 ? 'Hello Tiger is only for students 18 and older, so we can’t add you.' : !d.dev ? 'Pick your phone.' : !d.ok ? 'Tick the box so we can email you.' : '';
 const finish = () => { const d = data(); $('tn').textContent = no() ? 'Fair enough.' : `Thanks, ${d.fn}.`; $('tm').textContent = no() ? 'Thanks for telling us. We didn’t save who you are.' : SAVE ? 'Check your Dal inbox and tap the link to confirm.' : `We’ll email ${d.em}@dal.ca when the ${d.dev === 'Other' ? '' : d.dev + ' '}app is ready.`; card.classList.add('done'); sent = true; $('ticket').focus({ preventScroll: true }); };
 // the robot check can still be running on a slow phone, so Send waits for it

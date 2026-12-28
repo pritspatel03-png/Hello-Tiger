@@ -70,7 +70,7 @@ npm i zod @tanstack/react-query @tanstack/react-query-persist-client @tanstack/q
 ```
 app/                    the phone app and web app
   app/                  one file per page (Expo Router)
-    (tabs)/             home, matches, chat, dates, you
+    (tabs)/             you, matches, home, dates, chat
   src/ui/               Button, TopBar, Bubble, Rings, Toggle
   src/lib/              supabase, PageChange, theme
   assets/game/          the rope game

@@ -3,6 +3,7 @@
 set -eu
 app=ca.hellotiger.app; mkdir -p emulator
 adb install app/android/app/build/outputs/apk/release/app-release.apk
+adb shell settings put global hide_error_dialogs 1 # a slow emulator's own pop-ups can cover the app
 adb logcat -c
 adb shell monkey -p $app -c android.intent.category.LAUNCHER 1 >/dev/null
 sees() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true; adb shell cat /sdcard/ui.xml 2>/dev/null > emulator/ui.xml || true; grep -qi "$1" emulator/ui.xml; }

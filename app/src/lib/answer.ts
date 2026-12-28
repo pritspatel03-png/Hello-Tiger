@@ -2,23 +2,27 @@ import * as Haptics from 'expo-haptics';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { cache } from './cache';
-import type { Match } from './data';
+import type { loadMatches, Match } from './data';
 import { usePageChange } from './PageChange';
 import { ring } from './api';
 import { supabase } from './supabase';
 
-/** Saying yes or no to a match. A no is silent: the other person is never told. */
-export function useAnswer(m?: Match) {
+/** Saying yes or no to a match. A no is silent: the other person is never told.
+ *  `stay` keeps you on the page you are on. Gives back whether the answer was saved. */
+export function useAnswer(m?: Match, stay = false) {
   const go = usePageChange(), router = useRouter(), [err, setErr] = useState('');
   const answer = async (yes: boolean) => {
-    if (!m) return;
+    if (!m) return false;
+    setErr('');
     const { data, error } = await supabase.rpc('respond', { mid: m.id, yes });
-    if (error) return setErr('That didn’t go through. Try again.');
+    if (error) { setErr('That didn’t go through. Try again.'); void cache.invalidateQueries({ queryKey: ['matches'] }); return false; }
+    cache.setQueryData<Awaited<ReturnType<typeof loadMatches>>>(['matches'], (x) => x && { ...x, matches: x.matches.map((y) => (y.id === m.id ? { ...y, my_answer: yes } : y)) });
     void cache.invalidateQueries({ queryKey: ['matches'] });
-    if (!data) return router.dismissTo('/matches');
+    if (!data) { if (!stay) router.dismissTo('/matches'); return true; }
     ring();
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     go({ pathname: '/mutual', params: { id: m.id, name: m.name } }, 'heart', undefined, '#1f5c4d');
+    return true;
   };
   return { answer, err };
 }

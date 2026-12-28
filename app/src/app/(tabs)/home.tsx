@@ -6,6 +6,7 @@ import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, w
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/empty/EmptyState';
 import { atMatchTime } from '@/lib/cache';
+import { Deck } from '@/lib/Deck';
 import { useAlerts, useCounts, useMatches } from '@/lib/data';
 import { useMe } from '@/lib/me';
 import { usePageChange } from '@/lib/PageChange';
@@ -39,6 +40,8 @@ export default function Home() {
 
   const bell = (ink: string, solid?: boolean) => <View><Square icon="bell" label={fresh ? 'Alerts, something new' : 'Alerts'} ink={ink} solid={solid} onPress={() => router.push('/alerts')} />{fresh && <View style={{ position: 'absolute', right: -3, top: -3, width: 14, height: 14, borderRadius: 7, backgroundColor: c.ember }} />}</View>;
   if (released && matches && !matches.length) return <EmptyState state="noMatch" inTab />;
+  const open = released ? (matches ?? []).filter((x) => !x.mutual && x.my_answer === null && +new Date(x.expires_at) > now) : [];
+  if (open.length) return <Deck people={open} bell={bell(c.cream)} />;
   if (waiting) return (
     <Page behind={<Rings y={354} strong={[0, 1, 0.75, 0.55, 0.35]} />} foot={<><Title size={38}>Everyone finds out together.</Title><P dim>{left ? 'Stay on this page. Your matches open by themselves at 9:00.' : 'A person is opening the doors. Any second now, right here.'}</P></>}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><P bold>Thu, Feb 11</P>{bell(c.cream)}</View>

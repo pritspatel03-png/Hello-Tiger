@@ -6,23 +6,11 @@ import { supabase } from '@/lib/supabase';
 import { Button, c, Card, Err, font, Gold, Line, Lines, P, Page, Title } from '@/lib/ui';
 
 export default function Privacy() {
-  const router = useRouter(), { me, refresh } = useMe(), uid = me!.uid, [note, setNote] = useState('');
+  const router = useRouter(), { me, refresh } = useMe(), [note, setNote] = useState('');
   const download = async () => {
-    const parts = await Promise.all([
-      supabase.from('profiles').select('first_name, faculty, year, verified, created_at').eq('id', uid),
-      supabase.from('private_details').select('gender, wants, hoping_for, birth_date, contact, free_slots').eq('user_id', uid),
-      supabase.from('prompts').select('question, answer').eq('user_id', uid),
-      supabase.from('answers').select('question_id, value').eq('user_id', uid),
-      supabase.from('messages').select('kind, body, created_at').eq('sender', uid),
-      supabase.from('game_answers').select('game, round, answer').eq('user_id', uid),
-      supabase.from('busy_times').select('starts_at, ends_at, label').eq('user_id', uid),
-      supabase.from('profile_songs').select('song').eq('user_id', uid),
-      supabase.from('saved_events').select('event_id').eq('user_id', uid),
-      supabase.from('date_feedback').select('outcome, note, created_at').eq('user_id', uid),
-    ]);
-    if (parts.some((r) => r.error)) return setNote('Couldn’t get your data. Try again.');
-    const names = ['profile', 'details', 'prompts', 'answers', 'messages', 'games', 'busy', 'songs', 'saved events', 'feedback'];
-    await Share.share({ message: JSON.stringify(Object.fromEntries(parts.map((r, i) => [names[i], r.data])), null, 2) })
+    const { data, error } = await supabase.rpc('my_data');
+    if (error) return setNote('Couldn’t get your data. Try again.');
+    await Share.share({ message: JSON.stringify(data, null, 2) })
       .catch(() => setNote('Sharing isn’t available here. Use the phone app.'));
   };
   const pause = async () => {

@@ -30,7 +30,8 @@ export async function email(to: string, kind: Parameters<typeof write>[0], fill:
   // the pictures travel inside the email: Outlook hides pictures from the web until someone allows them. next.config.ts ships the files
   const files = new Set<string>(), body = html.replace(/src="[^"]*\/email\/(\w+)\.png"/g, (_, f: string) => { files.add(f); return `src="cid:${f}@hello-tiger"`; });
   const attachments = [...files].map((f) => ({ filename: f + '.png', path: join(process.cwd(), 'public', 'email', f + '.png'), cid: f + '@hello-tiger', contentDisposition: 'inline' as const }));
-  if (dev && !process.env.SMTP_PASS) { console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`); return true; }
+  // zz000... are the made-up students from supabase/tests, so nothing goes to the real dal.ca
+  if (dev && (!process.env.SMTP_PASS || /^zz000/.test(to))) { console.log(`\n--- email (your computer only) ---\n${subject}\n${text}\n---`); return true; }
   try {
     await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, subject, html: body, text, attachments });
     return true;
