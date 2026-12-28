@@ -18,18 +18,18 @@ const at = (deg: number, r = R) => `${R + r * Math.sin((deg * Math.PI) / 180)} $
 export function Wheel({ id, name }: Play) {
   const router = useRouter(), uid = useMe().uid!;
   const [ideas, setIdeas] = useState<Idea[]>([]), [whose, setWhose] = useState(0), [text, setText] = useState(''), [won, setWon] = useState<string | null>(null), [err, setErr] = useState('');
-  const turn = useSharedValue(0), seen = useRef<string | null>(null), spinning = useRef(false);
+  const turn = useSharedValue(0), seen = useRef<string | null | undefined>(undefined), spinning = useRef(false);
   const pool = ideas.filter((x) => !whose || (whose === 1) === (x.user_id === uid)), step = 360 / (pool.length || 1);
 
-  const spinTo = (idea: string, list: Idea[]) => {
+  const spinTo = useCallback((idea: string, list: Idea[]) => {
     const i = list.findIndex((x) => x.idea === idea);
     if (i < 0) return setWon(idea);
     const each = 360 / list.length;
     spinning.current = true; setWon(null);
     const land = () => { spinning.current = false; setWon(idea); Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {}); };
-    turn.value = turn.value % 360;
-    turn.value = withTiming(360 * 6 - (i + 0.5) * each, { duration: 3200, easing: Easing.out(Easing.cubic) }, () => { scheduleOnRN(land); });
-  };
+    turn.set(turn.get() % 360);
+    turn.set(withTiming(360 * 6 - (i + 0.5) * each, { duration: 3200, easing: Easing.out(Easing.cubic) }, () => { scheduleOnRN(land); }));
+  }, [turn]);
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
       supabase.from('wheel_ideas').select('id, user_id, idea').eq('match_id', id).order('created_at'),
@@ -38,9 +38,11 @@ export function Wheel({ id, name }: Play) {
     if (a.error || b.error) return setErr('Check your internet.');
     if (spinning.current) return;
     setIdeas(a.data);
-    // the other phone spun: show the same answer here, without replaying an old one on opening
-    if (b.data && b.data.at !== seen.current) { seen.current = b.data.at; setWon(b.data.idea); }
-  }, [id]);
+    // the other phone spun: the wheel turns here too. An old spin only shows its answer
+    const last = seen.current; seen.current = b.data?.at ?? null;
+    if (!b.data || b.data.at === last) return;
+    if (last === undefined) setWon(b.data.idea); else { setWhose(0); spinTo(b.data.idea, a.data); }
+  }, [id, spinTo]);
   usePoll(load);
 
   const add = async () => {
@@ -63,7 +65,7 @@ export function Wheel({ id, name }: Play) {
   return (
     <Page back bar="Date wheel" foot={<><Err>{err}</Err><Button label={won ? `Plan it: ${won}` : 'Skip it, plan our own'} onPress={() => router.push({ pathname: '/plan', params: { id, name, idea: won ?? '' } })} /></>} right={<P color={c.hot}>{ideas.length} of 10</P>}>
       <Title size={38}>Both add. One spins.</Title>
-      <Segments options={['Both of us', 'Only mine', `Only ${name}’s`]} value={whose} onChange={(i) => { if (!spinning.current) { setWhose(i); setWon(null); turn.value = 0; } }} />
+      <Segments options={['Both of us', 'Only mine', `Only ${name}’s`]} value={whose} onChange={(i) => { if (!spinning.current) { setWhose(i); setWon(null); turn.set(0); } }} />
       <View style={{ width: R * 2, alignSelf: 'center', alignItems: 'center' }}>
         <View style={{ width: 0, height: 0, borderLeftWidth: 11, borderRightWidth: 11, borderTopWidth: 20, borderLeftColor: 'transparent', borderRightColor: 'transparent', borderTopColor: c.cream, zIndex: 1, marginBottom: -8 }} />
         <Animated.View style={st}>

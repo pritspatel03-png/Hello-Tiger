@@ -10,7 +10,7 @@ import { loadTurns, readPlan, useChats, useMatches, usePerson, useShow, type Cha
 import { GAMES } from '@/lib/games';
 import { usePageChange } from '@/lib/PageChange';
 import { Face } from '@/lib/Private';
-import { ago } from '@/lib/time';
+import { ago, left } from '@/lib/time';
 import { c, deal, font, Icon, Page, Section, Skeleton, Tile, Title } from '@/lib/ui';
 
 const words = (x: Chat) => (x.mine ? 'You: ' : '') + (x.kind === 'text' ? x.body : x.kind === 'plan' ? `A plan: ${readPlan(x.body)?.idea ?? 'have a look'}` : ({ gif: 'Sent a GIF', song: 'Sent a song', voice: 'Sent a voice note', drawing: 'Sent a drawing' }[x.kind] ?? 'Something new'));
@@ -18,7 +18,7 @@ const words = (x: Chat) => (x.mine ? 'You: ' : '') + (x.kind === 'text' ? x.body
 export default function Chats() {
   const router = useRouter(), go = usePageChange(), { q, matches } = useMatches(), chats = useChats(), show = useShow(q, 'noChats', !matches?.length), [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t); }, []);
-  const open = (matches ?? []).filter((m) => m.mutual).map((m) => ({ m, last: chats.data?.find((x) => x.match_id === m.id) })).sort((a, b) => (b.last?.at ?? '').localeCompare(a.last?.at ?? '')), waiting = (matches ?? []).filter((m) => !m.mutual && m.my_answer !== false);
+  const open = (matches ?? []).filter((m) => m.mutual).map((m) => ({ m, last: chats.data?.find((x) => x.match_id === m.id) })).sort((a, b) => (b.last?.at ?? '').localeCompare(a.last?.at ?? '')), waiting = (matches ?? []).filter((m) => !m.mutual && (m.my_answer || (m.my_answer === null && m.superliked)));
   const turns = useQuery({ queryKey: ['turns'], queryFn: loadTurns, enabled: open.length > 0 }).data;
   if (show === 'loading') return <Page title="Chat"><Skeleton /></Page>;
   if (show !== 'ready') return <EmptyState state={show} inTab on={{ retry: () => void q.refetch() }} />;
@@ -52,11 +52,11 @@ function ChatRow({ m, last, now, gold, onPress, onIn }: { m: Match; last?: Chat;
   );
 }
 function WaitingRow({ m, now, onPress }: { m: Match; now: number; onPress: () => void }) {
-  const p = usePerson(m.other).data, hours = Math.max(1, Math.floor((Date.parse(m.expires_at) - now) / 3600000));
+  const p = usePerson(m.other).data;
   return (
     <Pressable accessibilityRole="button" onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 88, paddingHorizontal: 14, borderRadius: 24, backgroundColor: c.card }}>
       <Face path={p?.photos[0]?.blur_path} name={m.name} size={58} />
-      <View style={{ flex: 1 }}><Text style={{ fontFamily: font.heavy, fontSize: 18, color: c.cream }}>{m.name}</Text><Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 20, color: c.sand, marginTop: 2 }}>{m.my_answer ? `You said yes. They have ${hours} ${hours === 1 ? 'hour' : 'hours'}.` : 'You haven’t decided yet'}</Text></View>
+      <View style={{ flex: 1 }}><Text style={{ fontFamily: font.heavy, fontSize: 18, color: c.cream }}>{m.name}</Text><Text style={{ fontFamily: font.body, fontSize: 15, lineHeight: 20, color: c.sand, marginTop: 2 }}>{m.my_answer ? `You said yes. They have ${left(m.expires_at, now)}.` : 'Superliked you. Your turn.'}</Text></View>
       <Icon name="next" size={18} color={c.sand} />
     </Pressable>
   );

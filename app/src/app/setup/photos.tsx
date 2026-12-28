@@ -59,6 +59,7 @@ export default function Photos() {
           <View style={{ flex: 1, gap: 10 }}><PhotoSpot my={my} slot={2} label="photo two" style={{ flex: 1 }} /><PhotoSpot my={my} slot={3} label="photo three" style={{ flex: 1 }} /></View>
         </View>
       )}
+      {my.photos.some((p) => !p.okayed_at) && <P dim small>A person checks each new photo first. Matches can’t see it until then.</P>}
       {main && <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}><PrivatePhoto bucket="blurs" path={main.blur_path} label="Your photo, blurry" style={{ width: 64, height: 64, borderRadius: 20 }} /><P dim>This is what a match sees first.</P></View>}
     </Page>
   );

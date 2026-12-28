@@ -24,7 +24,7 @@ const PIECES = [
 ];
 const flip = (r) => r.split('').reverse().join('').replace(/[<>]/g, (c) => (c === '<' ? '>' : '<'));
 const rnd = (s) => { s.seed = (s.seed * 16807) % 2147483647; return s.seed / 2147483647; };
-function start(seed) { const L = { name: 'Endless', endless: 1, rope: 6, steam: 3.2, thin: .9, belt: 50, map: ['#..........#', '#..........#', '#...@..%...#', '#..........#', '############'], balls: [], bars: [], geese: [] }; const s = make(L); s.seed = seed || 1 + Math.floor(Math.random() * 2e9); s.made = 0; s.hearts = 0; s.plan = []; s.y0 = s.T[0].y; s.shift = 0; s.bottom = 9e9; s.last = -1; while (s.P.h < 40) add(s); s.bottom = s.P.h * T + 40; return s; }
+function start(seed) { const L = { name: 'Endless', endless: 1, rope: 6, steam: 3.2, thin: .9, belt: 50, map: ['#..........#', '#..........#', '#...@..%...#', '#..........#', '############'], balls: [], bars: [], geese: [] }; const s = make(L); s.seed = s.seed0 = seed || 1 + Math.floor(Math.random() * 2e9); s.made = 0; s.hearts = 0; s.plan = []; s.y0 = s.T[0].y; s.shift = 0; s.bottom = 9e9; s.last = -1; while (s.P.h < 40) add(s); s.bottom = s.P.h * T + 40; return s; }
 function add(s) {
   const L = s.L, ok = PIECES.map((p, i) => i).filter((i) => i !== s.last && (PIECES[i].from || 0) <= s.made), fresh = ok.slice(-6), pool = rnd(s) < .6 ? fresh : ok, i = pool[Math.floor(rnd(s) * pool.length)], p = PIECES[i], f = rnd(s) < .5; s.last = i;
   const rows = ['#..........#', '#..........#', ...p.map.map((r) => (f ? flip(r) : r))], n = rows.length, dy = n * T, fx = (c) => (f ? 11 - c : c);

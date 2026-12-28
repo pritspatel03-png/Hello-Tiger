@@ -9,13 +9,13 @@ export type State = { scene: SceneName; tall: number; title: string; text: strin
 
 const states = {
   /** Matches tab, before 9:00 AM on match day: matches not released */
-  notYet: {scene: "gift", tall: 382, title: "Still wrapped.", text: "Your three open on Thursday, Feb 11 at 9:00 AM. No shaking the box.", heading: "Matches", buttons: [{label: "Back to the countdown", to: "/home"}]},
+  notYet: {scene: "gift", tall: 382, title: "Still wrapped.", text: "Your matches open on Thursday, Feb 11 at 9:00 AM. No shaking the box.", heading: "Matches", buttons: [{label: "Back to the countdown", to: "/home"}]},
   /** Matches tab, every match answered: no match waiting for your yes or no */
   caughtUp: {scene: "hammock", tall: 412, title: "All caught up.", text: "You’ve answered everyone. If they say yes too, we’ll ring.", heading: "Matches", buttons: [{label: "See your chats", to: "/chat"}]},
   /** Matches tab, after release: you have no match this round */
   noMatch: {scene: "bench", tall: 312, title: "Not this round.", text: "We didn’t find someone we’d honestly introduce you to, so we’re not going to pretend. That’s about our numbers, not about you.", card: ["You’re first in line for March","Your answers are saved. We’ll tell you when the next round opens."], buttons: [{label: "See what’s on this week", to: "/events"},{label: "Remove my answers", to: "/privacy", kind: "quiet"}]},
-  /** Opening a match that ended: 48 hours passed without two yeses */
-  expired: {scene: "melt", tall: 410, title: "Time ran out.", text: "48 hours went by without two yeses. We never say who didn’t answer.", buttons: [{label: "See your matches", to: "/matches"}]},
+  /** Opening a match that ended: the week passed without two yeses */
+  expired: {scene: "melt", tall: 410, title: "Time ran out.", text: "The week went by without two yeses. We never say who didn’t answer.", buttons: [{label: "See your matches", to: "/matches"}]},
   /** Chat tab: no match said yes on both sides */
   noChats: {scene: "quiet", tall: 382, title: "Quiet in here.", text: "Chats open when you both say yes. First chance: match day, Feb 11.", buttons: [{label: "Make my prompts better", to: "/setup/prompts"}], heading: "Chat"},
   /** Inside a chat: mutual, and there are 0 messages */
@@ -41,7 +41,7 @@ const states = {
   /** My calendar: no calendar connected and 0 free times */
   noCalendar: {scene: "clocks", tall: 400, title: "When are you free?", text: "Connect a calendar, or tap in your free times. Nobody sees it until you share it.", back: "/dates", buttons: [{label: "Connect a calendar", to: "/connect-calendar", icon: "cal"},{label: "Tap in my times", to: "/setup/free", kind: "quiet"}]},
   /** When you are both free: both shared, 0 hours in common */
-  noOverlap: {scene: "shift", tall: 410, title: "Zero overlap.", text: "You two are never free at the same time this week. It happens to the best tigers.", back: "/calendar", buttons: [{label: "Try next week", act: "nextWeek"},{label: "Ask {name}", to: "/chat/[id]", kind: "quiet"}]},
+  noOverlap: {scene: "shift", tall: 410, title: "Zero overlap.", text: "You two are never free at the same time this week. It happens to the best tigers.", back: "/calendar", buttons: [{label: "Mark a time free", to: "/week", icon: "cal"},{label: "Suggest a time anyway", to: "/plan", kind: "quiet"}]},
   /** Alerts: 0 alerts */
   noAlerts: {scene: "bells", tall: 420, title: "Nothing yet.", text: "We only ring when something good happens. Match day is Feb 11 at 9:00 AM.", back: "/home", buttons: [{label: "Choose what rings", to: "/alert-settings"}]},
   /** Your photos: 0 photos */
@@ -72,7 +72,9 @@ const states = {
   doorsClosed: {scene: "knock", tall: 410, title: "Doors are closed.", text: "Sign-ups ended Feb 10 at 11:59 PM. Leave your Dal email and we’ll tell you when the next round opens.", buttons: [{label: "Tell me next time", act: "waitlist"}]},
   /** Log in: five wrong passwords */
   locked: {scene: "nap", tall: 330, title: "Take a breather.", text: "Five wrong passwords in a row. Logging in is locked for 15 minutes to keep your account safe.", buttons: [{label: "Reset my password", to: "/forgot"},{label: "Email me a code instead", act: "emailCode", kind: "quiet"}]},
-  /** Whole app: account banned or suspended */
+  /** Whole app: suspended for a week. {reason} is the day it ends */
+  suspended: {scene: "door", tall: 330, title: "Time out.", text: "Someone on our team paused your account until {reason}. It opens again by itself.", small: "Nobody can see you until then. If we got it wrong, tell us.", buttons: [{label: "Ask for a second look", act: "appeal"},{label: "Delete my data", act: "deleteMe", kind: "quiet"},{label: "Log out", act: "logOut", kind: "quiet"}]},
+  /** Whole app: account banned */
   removed: {scene: "door", tall: 330, title: "Your account is closed.", text: "We removed it because of {reason}. A person made this decision, not a computer.", small: "If we got it wrong, tell us within 14 days. Someone else on the team will look at it.", buttons: [{label: "Ask for a second look", act: "appeal"},{label: "Delete my data", act: "deleteMe", kind: "quiet"},{label: "Log out", act: "logOut", kind: "quiet"}]},
 } satisfies Record<string, State>;
 

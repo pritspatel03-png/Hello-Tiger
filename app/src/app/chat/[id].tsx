@@ -7,7 +7,7 @@ import Animated, { FadeInDown, FadeInLeft, ReduceMotion } from 'react-native-rea
 import { EmptyState } from '@/empty/EmptyState';
 import { Scene } from '@/empty/Scene';
 import { STATES } from '@/empty/states';
-import { ring } from '@/lib/api';
+import { api, ring } from '@/lib/api';
 import { Bubble } from '@/lib/Bubble';
 import { cache, warm } from '@/lib/cache';
 import { addMessage, useChat, type Message } from '@/lib/chat';
@@ -82,7 +82,7 @@ function Chat({ m }: { m: Match }) {
     addMessage({ ...had, hearted: yes });
     const { error } = await supabase.rpc('heart', { message: mid, yes });
     if (error) { addMessage(had); return setErr('That didn’t go through. Try again.'); }
-    if (had.kind === 'plan') void cache.invalidateQueries({ queryKey: ['plans'] });
+    if (had.kind === 'plan') { void cache.invalidateQueries({ queryKey: ['plans'] }); if (yes) void api('calendar', { do: 'date', id: mid }).catch(() => { /* the hourly job tries again */ }); }
     if (yes) ring();
   }, [id]);
   const sendVoice = async () => {

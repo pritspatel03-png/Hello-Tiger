@@ -84,7 +84,7 @@ After match day, in this order:
 12. **Chat** with GIFs. 13. **Games**, with the date wheel and rope game. 14. **Half a photo.** 15. **Calendar and events.** 16. **Music.** 17. **Calls.**
 
 ### The rope game in the app
-Put `kit/game` in a WebView that loads local files only. It works that way today, for two people on one phone. For two phones later: send thumb positions over a private Realtime channel 20 times a second and let one phone run the game.
+`app/game` runs in a WebView that loads local files only. One phone: a thumb each. Two phones: `app/src/lib/together.tsx` opens a private Realtime channel, the first phone runs the game and sends it about five times a second, and the other sends its thumb.
 
 ### The date wheel
 Use `add_idea()` and `spin_wheel()`. The server picks, so both phones land on the same idea. The wheel animation only shows the answer.

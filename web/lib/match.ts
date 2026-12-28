@@ -8,7 +8,7 @@ export type Pair = { a: string; b: string; score: number; reasons: string[]; cru
 export const MAX = 20; // new people in one run. The database refuses more
 const FLOOR = 0.45; // below this we'd rather say "no match" than pretend
 
-// Question ids match app/src/lib/quiz.ts. weight: how much it matters. scale: answers are ordered, so neighbours half count.
+// Question ids match the quiz table. weight: how much it matters. scale: answers are ordered, so neighbours half count.
 // say: what we tell both people when they answered alike. No say = never mentioned.
 type Table = Record<number, { weight: number; scale?: boolean; say?: string }>;
 const Q: Table = {

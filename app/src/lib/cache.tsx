@@ -11,8 +11,8 @@ import { login, onLogin } from './login';
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** How long each thing counts as fresh. Inside that time, opening a page asks the server nothing. The first word of a query key picks the line. */
 export const FRESH = {
-  config: 5 * MIN, events: 10 * MIN, song: DAY, gifs: HOUR, board: MIN,   // the same for everyone
-  me: 5 * MIN, busy: 5 * MIN, person: 5 * MIN, week: MIN, matches: 30 * SEC,
+  config: 5 * MIN, events: 10 * MIN, quiz: 5 * MIN, song: DAY, gifs: HOUR, board: MIN,   // the same for everyone
+  me: 5 * MIN, busy: 5 * MIN, person: 5 * MIN, week: MIN, matches: 30 * SEC, superlikes: MIN,
   chat: Infinity,        // live messages keep it up to date, see chat.ts
   devices: 0, wheel: 0,  // always ask
 } as const;

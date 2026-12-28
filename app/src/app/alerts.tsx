@@ -1,8 +1,9 @@
 import { useRouter, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import Animated, { ReduceMotion, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { EmptyState } from '@/empty/EmptyState';
+import { SITE } from '@/lib/api';
 import { cache } from '@/lib/cache';
 import { useAlerts, useMatches, useShow, type Alert } from '@/lib/data';
 import { supabase } from '@/lib/supabase';
@@ -11,7 +12,7 @@ import { Button, c, font, Icon, P, Page, Skeleton, Tap, Title, type IconName } f
 
 const words = (a: Alert, name: string): [string, string, IconName] => ({
   match: ['Your matches are here', 'Have a look', 'heart'], mutual: ['It’s mutual', `You and ${name} both said yes`, 'heart'], message: [`${name} wrote to you`, 'Open the chat', 'chat'], plan: [`${name} has a plan`, 'Say yes, or suggest something else', 'cal'],
-  heart: [`${name} hearted your message`, 'Open the chat', 'heart'], game: ['Your turn', `${name} played a game with you`, 'game'], call: [`${name} asked to talk`, 'Open the chat', 'phone'], events: ['New campus events', 'See this week', 'star'],
+  heart: [`${name} hearted your message`, 'Open the chat', 'heart'], game: ['Your turn', `${name} played a game with you`, 'game'], call: [`${name} asked to talk`, 'Open the chat', 'phone'], events: ['New campus events', 'See this week', 'star'], report: ['A report needs you', 'You’re on call. Open admin', 'shield'],
 } as Record<Alert['kind'], [string, string, IconName]>)[a.kind];
 const NUM = ['Nothing', 'One new thing', 'Two new things', 'Three new things', 'Four new things', 'Five new things'];
 
@@ -28,7 +29,7 @@ export default function Alerts() {
     <Page back bar="Alerts" right={<Tap label="Settings" onPress={() => router.push('/alert-settings')} />} foot={<P dim small>On your lock screen these only say “New message”.</P>}>
       <Title size={52}>{fresh ? NUM[fresh] ?? `${fresh} new things` : 'All caught up?'}</Title>
       <View style={{ height: open ? list.length * 104 : 124, marginTop: 10 }}>
-        {list.slice(0, open ? undefined : 3).map(({ a, m }, i) => <OneAlert key={a.id} a={a} i={i} open={open} text={words(a, m?.name ?? '')} when={ago(a.created_at, now)} onPress={() => (open || i === 0 ? router.push(to(a, m)) : setAll(true))} />)}
+        {list.slice(0, open ? undefined : 3).map(({ a, m }, i) => <OneAlert key={a.id} a={a} i={i} open={open} text={words(a, m?.name ?? '')} when={ago(a.created_at, now)} onPress={() => (!open && i ? setAll(true) : a.kind === 'report' ? void Linking.openURL(`${SITE}/admin`) : router.push(to(a, m)))} />)}
       </View>
       {list.length > 1 && <Button kind="plain" tall={52} label={all ? 'Stack them' : 'See all'} onPress={() => setAll(!all)} />}
     </Page>

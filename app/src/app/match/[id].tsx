@@ -8,13 +8,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/empty/EmptyState';
 import { useAnswer } from '@/lib/answer';
 import { cache } from '@/lib/cache';
-import { personKey, useMatch, usePerson, useShow, type Match, type loadPerson } from '@/lib/data';
+import { Super, Superliked } from '@/lib/Deck';
+import { personKey, useMatch, usePerson, useShow, useSuperlikes, type Match, type loadPerson } from '@/lib/data';
 import { link } from '@/lib/files';
 import { useNoCapture } from '@/lib/noCapture';
 import { PrivatePhoto } from '@/lib/Private';
 import { Song } from '@/lib/song';
 import { supabase } from '@/lib/supabase';
-import { Button, c, Err, font, Icon, P, Page, Shade, Side, Skeleton, Square, Tap, Title } from '@/lib/ui';
+import { Button, c, Err, font, Icon, P, Page, Shade, Skeleton, Square, Tap, Title } from '@/lib/ui';
 
 
 export default function MatchScreen() {
@@ -25,7 +26,7 @@ export default function MatchScreen() {
 
 function Profile({ m }: { m: Match }) {
   useNoCapture();
-  const router = useRouter(), safe = useSafeAreaInsets(), player = useAudioPlayer(null), { answer, err } = useAnswer(m), q = usePerson(m.other), show = useShow(q, 'error', false), p = q.data;
+  const router = useRouter(), safe = useSafeAreaInsets(), player = useAudioPlayer(null), { answer, err } = useAnswer(m), supers = useSuperlikes(), q = usePerson(m.other), show = useShow(q, 'error', false), p = q.data;
   const [opened, setOpened] = useState<number[] | null>(null), [note, setNote] = useState('');
   if (show !== 'loading' && show !== 'ready') return <EmptyState state={show} on={{ retry: () => void q.refetch() }} />;
   const prompts = p?.prompts ?? [], total = prompts.length, open = opened ?? prompts.slice(0, p?.read ?? 0).map((_, i) => i), clear = total > 0 && open.length >= total;
@@ -50,14 +51,14 @@ function Profile({ m }: { m: Match }) {
           <Square solid icon="flag" label="Report or block" ink={c.onDark} onPress={() => router.push({ pathname: '/report', params: { who: m.other, name: m.name, id: m.id } })} />
         </View>
         <View style={{ position: 'absolute', left: 22, right: 22, bottom: 16, flexDirection: 'row', alignItems: 'flex-end', gap: 12 }}>
-          <View style={{ flex: 1 }}><Title size={60} color={c.onDark}>{m.name}</Title><Text style={{ fontFamily: font.semi, fontSize: 16, color: c.onDark }}>{m.faculty}, {m.year} year</Text></View>
+          <View style={{ flex: 1 }}>{m.superliked && <Superliked />}<Title size={60} color={c.onDark}>{m.name}</Title><Text style={{ fontFamily: font.semi, fontSize: 16, color: c.onDark }}>{m.faculty}, {m.year} year</Text></View>
           {total > 0 && <View accessibilityLiveRegion="polite" style={{ height: 38, borderRadius: 14, paddingHorizontal: 14, justifyContent: 'center', backgroundColor: clear ? '#ffc233' : '#14110a' }}><Text style={{ fontFamily: font.bold, fontSize: 14, color: clear ? '#241a05' : c.onDark }}>{clear ? `Hi, ${m.name}` : `${open.length} of ${total} read`}</Text></View>}
         </View>
       </View>
     } foot={<>
       <Err>{note || err}</Err>
       {m.mutual ? <Button icon="chat" label="Say hello" onPress={() => router.push({ pathname: '/chat/[id]', params: { id: m.id } })} />
-        : m.my_answer === null ? <Side wide={1.6}>{[<Button key="n" kind="plain" label="Pass" onPress={() => answer(false)} />, <Button key="y" label="Yes, let’s talk" onPress={() => answer(true)} />]}</Side>
+        : m.my_answer === null ? <View style={{ flexDirection: 'row', gap: 10 }}><View style={{ flex: 1 }}><Button kind="plain" label="Pass" onPress={() => answer(false)} /></View><Super left={supers?.remaining} name={m.name} disabled={!supers?.remaining} onPress={() => answer(true, true)} /><View style={{ flex: 1.6 }}><Button label="Yes, let’s talk" onPress={() => answer(true)} /></View></View>
           : <P dim center>You answered. If they say yes too, chat opens.</P>}
     </>}>
       {show === 'loading' ? <Skeleton height={82} /> : prompts.map((x, i) => {
@@ -74,7 +75,7 @@ function Profile({ m }: { m: Match }) {
       {clear && p!.photos.slice(1).map((x, i) => <PrivatePhoto key={x.slot} bucket="photos" path={x.path} soft={x.blur_path} label={`Photo ${i + 2} of ${m.name}`} style={{ width: '100%', aspectRatio: 4 / 5, borderRadius: 30 }} />)}
       {p?.songs.map((x) => <Song key={x} song={x} />)}
       {m.reasons.length > 0 && <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/why/[id]', params: { id: m.id } })} style={{ minHeight: 44, flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center' }}><Text style={{ fontFamily: font.bold, fontSize: 16, color: c.hot }}>Why you two matched</Text><Icon name="next" size={16} color={c.hot} /></Pressable>}
-      {m.my_answer === null && !m.mutual && <P dim small center>Passing is silent. They never find out.</P>}
+      {m.my_answer === null && !m.mutual && <P dim small center>Passing is silent. They never find out. A superlike tells them.</P>}
     </Page>
   );
 }

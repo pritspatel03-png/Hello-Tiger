@@ -13,25 +13,28 @@ export const useOnline = () => useSyncExternalStore((f) => onlineManager.subscri
 export function useShow(q: { data: unknown; isPending: boolean; error: unknown }, empty: StateName, isEmpty?: boolean) { return pickState(q, { online: useOnline(), empty, isEmpty }); }
 
 // ---------- matches ----------
-export type Match = { id: string; other: string; reasons: string[]; expires_at: string; my_answer: boolean | null; mutual: boolean; name: string; faculty: string; year: string };
+export type Match = { id: string; other: string; reasons: string[]; expires_at: string; my_answer: boolean | null; mutual: boolean; /** when this one came out. The newest are on top */ released_at: string; /** they sent me a superlike */ superliked: boolean; name: string; faculty: string; year: string };
 export async function loadMatches() {
   const [rows, released] = await Promise.all([got(supabase.rpc('my_matches')) as Promise<Match[]>, got(supabase.rpc('released')) as Promise<boolean>]);
-  const people = rows.length ? await got(supabase.from('profiles').select('id, first_name, faculty, year').in('id', rows.map((x) => x.other)).limit(200)) : [];
+  // 100 at a time: the ids go in the address, and an address can't be longer than about 8,000 letters
+  const ids = rows.map((x) => x.other), people = (await Promise.all([ids.slice(0, 100), ids.slice(100, 200)].filter((x) => x.length).map((x) => got(supabase.from('profiles').select('id, first_name, faculty, year').in('id', x).limit(100))))).flat();
   return { released, matches: rows.flatMap((x) => { const p = people.find((q) => q.id === x.other); return p ? [{ ...x, name: p.first_name as string, faculty: p.faculty as string, year: p.year as string }] : []; }) };
 }
 export function useMatches() {
   const q = useQuery({ queryKey: ['matches'], queryFn: loadMatches });
   return { q, matches: q.data?.matches ?? null, released: q.data?.released ?? false, error: q.error, load: async () => { await cache.refetchQueries({ queryKey: ['matches'] }); } };
 }
+/** Three in any seven days. The database counts them. */
+export const useSuperlikes = () => useQuery({ queryKey: ['superlikes'], queryFn: async () => (await got(supabase.rpc('my_superlikes')) as { remaining: number; next_at: string | null }[])[0] ?? { remaining: 0, next_at: null } }).data;
 export const useMatch = (id?: string) => { const m = useMatches(); return { ...m, match: m.matches?.find((x) => x.id === id) }; };
 
 // ---------- one person ----------
 export type Prompt = { slot: number; question: string; answer: string; voice_path: string | null };
-export type Photo = { slot: number; path: string; blur_path: string };
+export type Photo = { slot: number; path: string; blur_path: string; /** a person has looked at it. Until then only I see it */ okayed_at: string | null };
 type Person = { prompts: Prompt[]; photos: Photo[]; read: number; songs: string[] };
 // the database allows three prompts, photos and songs each, so only the people need a limit
 const people = batch<Person>(async (ids) => {
-  const rows = await got(supabase.from('profiles').select('id, prompts(slot, question, answer, voice_path), photos(slot, path, blur_path), prompt_reads!owner(count), profile_songs(song)').in('id', ids)
+  const rows = await got(supabase.from('profiles').select('id, prompts(slot, question, answer, voice_path), photos(slot, path, blur_path, okayed_at), prompt_reads!owner(count), profile_songs(song)').in('id', ids)
     .order('slot', { referencedTable: 'prompts' }).order('slot', { referencedTable: 'photos' }).order('slot', { referencedTable: 'profile_songs' }).limit(200));
   return new Map(rows.map((x) => [x.id as string, { prompts: x.prompts, photos: x.photos, read: (x.prompt_reads[0]?.count as number) ?? 0, songs: x.profile_songs.map((s) => s.song as string) }]));
 });
@@ -45,7 +48,7 @@ export const loadChats = () => got(supabase.rpc('my_chat_list')) as Promise<Chat
 export const useChats = () => useQuery({ queryKey: ['chats'], queryFn: loadChats });
 /** The game waiting for my answer in each chat */
 export const loadTurns = () => got(supabase.rpc('my_turns')) as Promise<{ match_id: string; game: string }[]>;
-export type Alert = { id: number; kind: 'match' | 'mutual' | 'message' | 'plan' | 'heart' | 'game' | 'call' | 'events'; match_id: string | null; created_at: string; seen_at: string | null };
+export type Alert = { id: number; kind: 'match' | 'mutual' | 'message' | 'plan' | 'heart' | 'game' | 'call' | 'events' | 'report'; match_id: string | null; created_at: string; seen_at: string | null };
 export const useAlerts = () => useQuery({ queryKey: ['alerts'], queryFn: () => got(supabase.from('alerts').select('id, kind, match_id, created_at, seen_at').order('created_at', { ascending: false }).limit(50)) as Promise<Alert[]> });
 
 // ---------- events, the same for everyone ----------

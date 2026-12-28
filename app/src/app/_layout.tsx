@@ -17,9 +17,11 @@ import { loadConfig } from '@/lib/config';
 import { useOnline } from '@/lib/data';
 import { useLive } from '@/lib/live';
 import { MeProvider, useMe } from '@/lib/me';
+import { Notice } from '@/lib/Notice';
 import { PageChangeProvider } from '@/lib/PageChange';
 import { SUPPORT_EMAIL } from '@/lib/quiz';
 import { c, look } from '@/lib/theme';
+import { longDay } from '@/lib/time';
 import { Mark, Page } from '@/lib/ui';
 
 SplashScreen.preventAutoHideAsync();
@@ -42,8 +44,8 @@ function Screens() {
   const { loading, uid, onboarded, me, error, refresh } = useMe(), online = useOnline();
   const [leaving, setLeaving] = useState(false), config = useQuery({ queryKey: ['config'], queryFn: loadConfig });
   const gate = pickGate({ closedMessage: config.data?.closed_message, appVersion: VERSION, minVersion: config.data?.min_version ?? '0', status: me?.status });
-  if (gate === 'removed' && leaving && uid) return <Delete stay={() => setLeaving(false)} />;
-  if (gate) return <EmptyState state={gate} on={{ retry: () => void config.refetch(), openStore: () => void Linking.openURL(STORE), appeal: SUPPORT_EMAIL ? () => void Linking.openURL('mailto:' + SUPPORT_EMAIL) : undefined, deleteMe: () => setLeaving(true), logOut: () => void logOut() }} />;
+  if ((gate === 'removed' || gate === 'suspended') && leaving && uid) return <Delete stay={() => setLeaving(false)} />;
+  if (gate) return <EmptyState state={gate} reason={gate === 'suspended' ? (me?.suspended_until ? longDay(new Date(me.suspended_until)) : 'we’ve looked into it') : undefined} on={{ retry: () => void config.refetch(), openStore: () => void Linking.openURL(STORE), appeal: SUPPORT_EMAIL ? () => void Linking.openURL('mailto:' + SUPPORT_EMAIL) : undefined, deleteMe: () => setLeaving(true), logOut: () => void logOut() }} />;
   if (error) { const s = pickState({ data: undefined, isPending: false, error }, { online, empty: 'error' }); return <EmptyState state={s === 'offline' ? 'offline' : 'error'} on={{ retry: () => void refresh() }} />; }
   if (loading) return <Page scroll={false}><Mark /></Page>;
 
@@ -65,6 +67,7 @@ function Screens() {
           {['age', 'prefs', 'photos', 'selfie', 'prompts', 'quiz', 'free'].map((n) => <Stack.Screen key={n} name={`setup/${n}`} />)}
         </Stack.Protected>
       </Stack>
+      <Notice />
     </>
   );
 }

@@ -5,6 +5,7 @@ import { getCheckin, type Checkin } from '@/lib/checkin';
 import { warm } from '@/lib/cache';
 import { loadEvents, useMatches, usePlans } from '@/lib/data';
 import { IDEA_LIST } from '@/lib/ideas';
+import { addToGoogle } from '@/lib/plan';
 import { clock, weekday } from '@/lib/time';
 import { c, font, Icon, Line, Page, Row, Section, Tap, Tile, Title } from '@/lib/ui';
 
@@ -21,6 +22,7 @@ export default function Dates() {
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><Icon name="check" size={20} color={c.onDark} line={2.6} /><Text style={{ fontFamily: font.semi, fontSize: 15, color: c.onDark }}>You both said yes</Text></View>
         </Pressable>
       )}
+      {plan && who && <Tap icon="cal" label="Add to Google Calendar" onPress={() => addToGoogle(plan)} />}
       {check && <Row title="Safety check-in" note={`${weekday(new Date(check.at))}, ${clock(new Date(check.at))}. Tap any time.`} onPress={() => router.push('/checkin')} right={<Icon name="shield" color={c.hot} />} />}
       <View style={{ height: 2 }} />
       <Section right={mutual[0] ? <Tap icon="spin" label="Spin for one" onPress={() => router.push({ pathname: '/play/[game]', params: { game: 'wheel', id: mutual[0]!.id, name: mutual[0]!.name } })} /> : undefined}>Good first dates</Section>
@@ -29,7 +31,7 @@ export default function Dates() {
       </ScrollView>
       <View>
         <Line icon="star" title="Campus events" note="Go with friends or a match" onPressIn={() => warm(['events'], loadEvents)} onPress={() => router.push('/events')} />
-        <Line icon="cal" title="My calendar" note="Share free times with one match" onPress={() => router.push('/calendar')} />
+        <Line icon="cal" title="My calendar" note="You choose who sees your free times" onPress={() => router.push('/calendar')} />
         {mutual.map((m) => <Line key={m.id} icon="heart" title={`You and ${m.name}`} note="See when you’re both free" onPress={() => router.push({ pathname: '/together', params: { id: m.id, name: m.name } })} />)}
       </View>
     </Page>

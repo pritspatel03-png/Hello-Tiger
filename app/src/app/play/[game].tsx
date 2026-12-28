@@ -4,6 +4,7 @@ import { useMatches } from '@/lib/data';
 import { GAMES, type GameId } from '@/lib/games';
 import { AfterMove, lazyPage } from '@/lib/Lazy';
 import { useNoCapture } from '@/lib/noCapture';
+import { Together } from '@/lib/together';
 import { Page, Skeleton } from '@/lib/ui';
 
 export type Play = { id: string; name: string };
@@ -19,8 +20,8 @@ const SCREENS: Record<GameId, React.ComponentType<Play>> = {
 
 export default function PlayScreen() {
   useNoCapture();
-  const { game, ...given } = useLocalSearchParams<{ game: string; id?: string; name?: string }>(), mutual = useMatches().matches?.find((m) => (given.id ? m.id === given.id : m.mutual)), id = given.id ?? mutual?.id, name = given.name ?? mutual?.name ?? '';
+  const { game, sid, ...given } = useLocalSearchParams<{ game: string; id?: string; name?: string; /** they opened it: join them */ sid?: string }>(), mutual = useMatches().matches?.find((m) => (given.id ? m.id === given.id : m.mutual)), id = given.id ?? mutual?.id, name = given.name ?? mutual?.name ?? '';
   const Screen = GAMES.some((g) => g.id === game) ? SCREENS[game as GameId] : null;
   if (!Screen) return <EmptyState state="notFound" />;
-  return id ? <AfterMove waiting={wait}><Screen id={id} name={name} /></AfterMove> : <EmptyState state="noGames" />;
+  return id ? <Together id={id} game={game as GameId} name={name} sid={sid}><AfterMove waiting={wait}><Screen id={id} name={name} /></AfterMove></Together> : <EmptyState state="noGames" />;
 }

@@ -36,9 +36,12 @@ export const DEEP = [
 export const BINGO = ['Someone slips on ice', 'You both say sorry', 'Spot a tiger hoodie', 'Order the same thing', 'Laugh too loud', 'Talk about a prof', 'See a dog', 'One of you is late', 'Hum the same song'];
 export const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
 
-// Runs work now and every few seconds while the screen is open
+const polls = new Set<() => Promise<unknown>>();
+/** The other phone just played: ask now, don't wait for the next poll */
+export const pollNow = () => polls.forEach((f) => void f());
+// Runs work now, every few seconds while the screen is open, and when the other phone plays
 export function usePoll(work: () => Promise<unknown>, ms = 4000) {
-  useEffect(() => { void work(); const t = setInterval(work, ms); return () => clearInterval(t); }, [work, ms]);
+  useEffect(() => { void work(); polls.add(work); const t = setInterval(work, ms); return () => { polls.delete(work); clearInterval(t); }; }, [work, ms]);
 }
 
 // The server only hands over their answer to a round once mine is in

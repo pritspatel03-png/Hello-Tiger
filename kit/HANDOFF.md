@@ -27,7 +27,7 @@ Corners: 15 icon button, 18 button, 26 card, 36 big block. Tap targets at least 
 - Verify: Dal email, 18+ tick, and a selfie with a random pose. A person on the team compares it in admin. No face recognition software. Selfies sit in their own private bucket and are deleted on decision, or after 24 hours by a scheduled job. Never collect DalCards, passports or licences.
 - Only verified people go into the match run.
 - Login limits: tight per email, loose per IP, because campus Wi-Fi shares one address. Add Turnstile.
-- Nobody can search or browse people. You only ever see your own matches, at most three.
+- Nobody can search or browse people. You only ever see your own matches. Up to 20 new people in each run, newest on top.
 - Photos live in a private bucket. Matches get short signed links. Before all three prompts are read, the server sends a small blurred copy, never the real photo with CSS blur on top.
 - Remove location data from photos on upload. Every photo can be reported, replaced and deleted.
 - Answers, email, free times and crushes are never sent to another person's phone, not even hidden in the response.
@@ -137,7 +137,7 @@ Two kinds, never mixed:
 | Countdown home | AppHome | February |
 | Secret crush | AppCrush | February |
 | Waiting room | AppWaiting | February |
-| Your three matches | AppReveal | February |
+| Your matches | AppReveal | February |
 | Read, then see | AppUnblur | February |
 | Why you matched | AppWhy | February |
 | It’s mutual | AppMutual | February |

@@ -304,6 +304,7 @@ declare r public.data_requests; begin
   return jsonb_build_object('account', r.account, 'file', r.file);
 end $$;
 -- server only. Never sent to an admin's browser, because their own chat messages are in it. Nobody else's words or names are
+set check_function_bodies = off;   -- free_times comes two files later
 create function public.data_copy(p_account uuid) returns jsonb language sql stable security definer set search_path = '' as $$
   select jsonb_build_object(
     'account', (select jsonb_build_object('email', a.email, 'joined', a.created_at) from login.accounts a where a.id = p_account),
@@ -315,8 +316,10 @@ create function public.data_copy(p_account uuid) returns jsonb language sql stab
     'messages', coalesce((select jsonb_agg(to_jsonb(x)) from (select kind, body, created_at from public.messages where sender = p_account order by id) x), '[]'),
     'games', coalesce((select jsonb_agg(to_jsonb(x)) from (select game, round, answer from public.game_answers where user_id = p_account order by game, round) x), '[]'),
     'busy', coalesce((select jsonb_agg(to_jsonb(x)) from (select starts_at, ends_at, label from public.busy_times where user_id = p_account order by starts_at) x), '[]'),
+    'marked_free', coalesce((select jsonb_agg(to_jsonb(x)) from (select day, part from public.free_times where user_id = p_account order by day, part) x), '[]'),
     'songs', coalesce((select jsonb_agg(song order by slot) from public.profile_songs where user_id = p_account), '[]'),
     'feedback', coalesce((select jsonb_agg(to_jsonb(x)) from (select outcome, note, created_at from public.date_feedback where user_id = p_account) x), '[]')) $$;
+set check_function_bodies = on;
 create or replace function public.login_delete(p_account uuid) returns void language sql security definer set search_path = '' as $$
   update public.data_requests set closed_at = now(), outcome = 'They deleted their account' where account = p_account and closed_at is null;
   insert into public.data_requests (number, kind, closed_at, outcome) select number, 'delete', now(), 'They did it in the app' from login.accounts where id = p_account;

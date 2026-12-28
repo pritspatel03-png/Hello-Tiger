@@ -5,7 +5,7 @@ import { getAccess, onLogin } from './login';
 import { supabase } from './supabase';
 
 export type Me = {
-  uid: string; first_name: string; faculty: string; year: string; verified: boolean; status: 'active' | 'paused' | 'suspended' | 'banned';
+  uid: string; first_name: string; faculty: string; year: string; verified: boolean; status: 'active' | 'paused' | 'suspended' | 'banned'; suspended_until: string | null;
   gender: string | null; wants: string[]; hoping_for: string | null; contact: string | null; free_slots: number[]; birth_date: string | null; alerts: string[];
 } | null;
 type State = { loading: boolean; uid: string | null; me: Me; onboarded: boolean; error: unknown; refresh: () => Promise<void> };
@@ -14,7 +14,7 @@ const Ctx = createContext<State>(null!);
 export const useMe = () => useContext(Ctx);
 
 export async function loadMe(uid: string): Promise<Me> {
-  const { data, error } = await supabase.from('profiles').select('first_name, faculty, year, verified, status, private_details(gender, wants, hoping_for, contact, free_slots, birth_date, alerts)').eq('id', uid).maybeSingle();
+  const { data, error } = await supabase.from('profiles').select('first_name, faculty, year, verified, status, suspended_until, private_details(gender, wants, hoping_for, contact, free_slots, birth_date, alerts)').eq('id', uid).maybeSingle();
   if (error) throw error;
   if (!data?.private_details) return null;
   const { private_details, ...profile } = data;

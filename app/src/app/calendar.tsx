@@ -24,7 +24,7 @@ export default function Calendar() {
   const pick = (n: number) => { setAhead(n); const d = n ? new Date(today.getFullYear(), today.getMonth() + n, 1) : today; setDay(dayKey(d)); };
   return (
     <Page back bar={first.toLocaleDateString('en-US', { month: 'long' })} right={<Square icon="plus" label="Add something" onPress={() => router.push({ pathname: '/add-event', params: { day } })} />} foot={<>
-      <Side>{[mutual[0] ? <Button key="s" tall={54} label={`Share with ${mutual[0].name}`} onPress={() => router.push({ pathname: '/share-calendar', params: { id: mutual[0]!.id } })} /> : null, <Button key="c" kind="plain" tall={54} label="Connect mine" onPress={() => router.push('/connect-calendar')} />]}</Side>
+      <Side>{[mutual[0] ? <Button key="s" tall={54} label="Who sees it" onPress={() => router.push('/share-calendar')} /> : null, <Button key="c" kind="plain" tall={54} label="Connect mine" onPress={() => router.push('/connect-calendar')} />]}</Side>
       <View style={{ flexDirection: 'row', gap: 18, minHeight: 20 }}>{([['Match day', c.gold], ['Date', c.pine], ['Event', c.raised]] as const).map(([t, bg]) => <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><View style={{ width: 16, height: 16, borderRadius: 5, backgroundColor: bg, borderWidth: bg === c.raised ? 2 : 0, borderColor: c.edge }} /><Text style={{ fontFamily: font.semi, fontSize: 14, color: c.cream }}>{t}</Text></View>)}</View>
     </>}>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -3 }}>

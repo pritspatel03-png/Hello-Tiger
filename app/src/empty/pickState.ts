@@ -16,7 +16,8 @@ type Gate = { closedMessage?: string | null; appVersion: string; minVersion: str
 export function pickGate(g: Gate): StateName | null {
   if (g.closedMessage) return 'repairs';
   if (older(g.appVersion, g.minVersion)) return 'update';
-  if (g.status === 'suspended' || g.status === 'banned') return 'removed';
+  if (g.status === 'suspended') return 'suspended';
+  if (g.status === 'banned') return 'removed';
   return null;
 }
 export function older(a: string, b: string): boolean {

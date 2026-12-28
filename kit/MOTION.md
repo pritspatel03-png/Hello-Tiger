@@ -23,7 +23,7 @@
 | **Sheet** | Crush, report, plan, why, share calendar, log out | Slides up. The page behind shrinks to 93% and dims | 520 in, 360 out |
 | **Open** | Match card, chat row, event, idea | What you tapped grows to fill the screen | 560 ms |
 | **Circle** | Games, sign up, incoming call | A circle bursts from your finger | 620 ms |
-| **Stripes** | Your three matches | Six tiger stripes shut from both sides, the mascot pops, they rip open | 1,500 ms |
+| **Stripes** | Your matches | Six tiger stripes shut from both sides, the mascot pops, they rip open | 1,500 ms |
 | **Heart** | It's mutual | A heart beats once, then opens to fill the screen | 1,050 ms |
 | **Tabs** | The five tabs | Only the page moves, 46 px and a fade. The bar stays still and the new tab pops | 340 ms |
 
@@ -50,7 +50,7 @@ go('/matches', 'stripes');
 | Titles | Rise 16 px and fade in | 500 ms |
 | Code boxes | Each digit pops in. The button lights up on the last | 450 ms |
 | Countdown | Digits roll like an old clock | 1.4 s |
-| Your three | Cards deal in. Swipe, and the name scrambles into the next | 480 ms |
+| Your matches | Cards deal in. Swipe, and the name scrambles into the next | 480 ms |
 | Home, matches out | The card follows your finger. Right says yes, left passes, and the next one grows into place | 260 ms |
 | Read, then see | The photo clears one step per prompt | 800 ms |
 | It's mutual | Two photos crash together, heart lands, title stamps | 1.2 s |

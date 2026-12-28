@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { ring } from './api';
 import { cache } from './cache';
 import { supabase } from './supabase';
+import type { Session } from './together';
 
 export type Message = { id: number; match_id: string; sender: string; kind: 'text' | 'gif' | 'song' | 'voice' | 'drawing' | 'plan'; body: string; created_at: string; hearted: boolean };
 export type CallRow = { id: string; match_id: string; asker: string; kind: 'voice' | 'video'; state: 'asked' | 'later' | 'on' | 'ended'; created_at: string; started_at: string | null; ended_at: string | null };
@@ -20,7 +21,7 @@ export async function loadMessages(matchId: string, before?: number): Promise<Me
 
 /** One live channel for the whole app, not one per chat. Call once after login, and call the returned function on log out.
  *  `caughtUp` runs each time the connection opens: load the open chat again there, because messages sent while offline are not replayed. */
-export function listen(myId: string, on: { message: (m: Message) => void; seen: (s: { match_id: string; last_id: number }) => void; call: (c: CallRow) => void }, caughtUp: () => void) {
+export function listen(myId: string, on: { message: (m: Message) => void; seen: (s: { match_id: string; last_id: number }) => void; call: (c: CallRow) => void; game: (s: Session) => void; turn: () => void }, caughtUp: () => void) {
   let channel: ReturnType<typeof supabase.channel> | null = null, waiting: ReturnType<typeof setTimeout> | undefined;
   const open = async () => {
     if (channel) return;
@@ -29,7 +30,8 @@ export function listen(myId: string, on: { message: (m: Message) => void; seen: 
     if (channel !== mine) return; // closed while we waited
     mine.on('broadcast', { event: 'message' }, ({ payload }) => on.message(payload as Message))
       .on('broadcast', { event: 'seen' }, ({ payload }) => on.seen(payload as { match_id: string; last_id: number }))
-      .on('broadcast', { event: 'call' }, ({ payload }) => on.call(payload as CallRow)).subscribe((s) => { if (s === 'SUBSCRIBED') caughtUp(); });
+      .on('broadcast', { event: 'call' }, ({ payload }) => on.call(payload as CallRow))
+      .on('broadcast', { event: 'game' }, ({ payload }) => on.game(payload as Session)).on('broadcast', { event: 'turn' }, on.turn).subscribe((s) => { if (s === 'SUBSCRIBED') caughtUp(); });
   };
   const close = () => { clearTimeout(waiting); if (channel) supabase.removeChannel(channel); channel = null; };
   // 0 to 2 seconds of random wait, so thousands of phones waking at 9:00 don't all connect in the same instant

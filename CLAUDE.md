@@ -2,7 +2,7 @@
 
 Valentine's matching for Dalhousie students, 18+. Match day: Thursday, February 11, 2027, 9:00 AM Halifax time.
 
-`app/` is Expo and React Native. `web/` is Next.js for the home page and admin. The database is Supabase (`supabase/migrations/`). The matcher is `web/lib/match.ts`; quiz ids must match `app/src/lib/quiz.ts`. Login is our own (`web/lib/login.ts`), never Supabase Auth, Google or Apple.
+`app/` is Expo and React Native. `web/` is Next.js for the home page and admin. The database is Supabase (`supabase/migrations/`). The matcher is `web/lib/match.ts`; quiz ids must match the `quiz` table. Login is our own (`web/lib/login.ts`), never Supabase Auth, Google or Apple.
 
 Read `kit/HANDOFF.md` for screens, `kit/MOTION.md` for anything that moves, `kit/BUILD.md` for the plan, `kit/INFRA.md` for servers, `kit/SCALE.md` before adding a table or a query, and `kit/SECURITY.md` before touching login, data or files.
 

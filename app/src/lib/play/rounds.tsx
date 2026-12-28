@@ -1,20 +1,25 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { FadeInRight, ReduceMotion } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { EmptyState } from '@/empty/EmptyState';
 import type { Play } from '@/app/play/[game]';
 import { FLAGS, GUESS, HOT, THIS, useRounds, type GameId } from '../games';
+import { useLine } from '../together';
 import { Button, c, Card, Err, Field, font, Gold, Icon, Option, P, Page, Push, Rings, Skeleton, Tap, Title } from '../ui';
 
 type RoundProps = { i: number; mine?: string; theirs?: string; send: (a: string) => Promise<boolean> };
 type FrameProps = Play & { game: GameId; title: string; count: number; play: (r: RoundProps) => React.ReactNode; hint?: (r: RoundProps) => string; /** did they agree? */ same: (mine: string, theirs: string) => boolean; tight?: boolean };
 // Shared frame: which round we are on, what both said, and moving on. `play` draws one round.
 function Frame({ id, name, game, title, count, play, hint, same, tight }: FrameProps) {
-  const router = useRouter(), g = useRounds(id, game), [picked, setPicked] = useState<number | null>(null), [end, setEnd] = useState(false);
+  const router = useRouter(), g = useRounds(id, game), [picked, setPicked] = useState<number | null>(null), [end, setEnd] = useState(false), { live, tell, hear } = useLine(), read = useRef(false);
+  const now = picked ?? Math.min(g.done, count - 1), seen = g.mine(now) !== undefined && g.theirs(now) !== undefined;
+  useEffect(() => { read.current = seen; }, [seen]);
+  // once both answers are up, "Next one" on either phone turns the page on both
+  useEffect(() => hear('round', (n) => { if (!read.current || !Number.isInteger(n) || (n as number) < 1 || (n as number) > count) return; if (n === count) setEnd(true); else setPicked(n as number); }), [hear, count]);
   if (!g.ready) return <Page back bar={title}>{g.err ? <Err>{g.err}</Err> : <Skeleton rows={2} height={180} />}</Page>;
-  const i = picked ?? Math.min(g.done, count - 1), mine = g.mine(i), theirs = g.theirs(i), last = i === count - 1, both = Array.from({ length: count }, (_, n) => [g.mine(n), g.theirs(n)]).filter((x): x is [string, string] => !!x[0] && !!x[1]), score = both.filter(([a, b]) => same(a, b)).length;
+  const i = now, mine = g.mine(i), theirs = g.theirs(i), last = i === count - 1, both = Array.from({ length: count }, (_, n) => [g.mine(n), g.theirs(n)]).filter((x): x is [string, string] => !!x[0] && !!x[1]), score = both.filter(([a, b]) => same(a, b)).length;
   // stay on this round after answering, so the result can be read
   const send = async (a: string) => { setPicked(i); return g.answer(i, a); }, r = { i, mine, theirs, send };
   if (end) return both.length ? (
@@ -26,7 +31,7 @@ function Frame({ id, name, game, title, count, play, hint, same, tight }: FrameP
   const line = hint?.(r) || (mine === undefined ? (g.theirCount > i ? `${name} picked already.` : 'You go first.') : theirs === undefined ? `Saved. We’ll show both once ${name} plays.` : '');
   return (
     <Page back bar={title} right={<Text accessibilityLabel={`Round ${i + 1} of ${count}`} style={{ fontFamily: font.title, fontSize: 22, lineHeight: 30, color: c.cream }}>{i + 1} <Text style={{ color: c.sand }}>OF {count}</Text></Text>}
-      foot={<><P bold center>{line}</P><Err>{g.err}</Err>{mine !== undefined ? <Button label={last ? 'How did we do?' : 'Next one'} onPress={() => (last ? setEnd(true) : setPicked(i + 1))} /> : tight ? null : <Button kind="off" label="Next one" disabled onPress={() => {}} />}
+      foot={<><P bold center>{line}</P><Err>{g.err}</Err>{mine !== undefined ? <Button label={last ? 'How did we do?' : 'Next one'} onPress={() => { if (live && seen) tell('round', i + 1); if (last) setEnd(true); else setPicked(i + 1); }} /> : tight ? null : <Button kind="off" label="Next one" disabled onPress={() => {}} />}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 44 }}>{i > 0 ? <Tap label="Look back" color={c.sand} onPress={() => setPicked(i - 1)} /> : <View />}{mine === undefined && !last ? <Tap label="Skip" color={c.sand} onPress={() => setPicked(i + 1)} /> : null}</View></>}>
       <Animated.View key={i} entering={picked === null ? undefined : FadeInRight.duration(280).reduceMotion(ReduceMotion.System)} style={{ gap: 14, flexGrow: 1 }}>{play(r)}</Animated.View>
     </Page>

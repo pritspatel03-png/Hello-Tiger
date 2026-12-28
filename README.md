@@ -72,6 +72,6 @@ npm run lint                                   # in app/ and in web/
 - Prompts move with an up button, not by dragging. The free-time grid has three parts a day, as the database does.
 - The rope game has no record board yet: scores come from the phone, so they could be faked. The kit plans it for March.
 
-After changing `kit/game` or `kit/brand/gifs`, run `node scripts/art.mjs` in `app/`.
+After changing `app/game` or `kit/brand/gifs`, run `node scripts/art.mjs` in `app/`.
 
 Before launch: fill in `[SUPPORT EMAIL]` and `[SECURITY EMAIL]`, confirm the Dal Security number in `app/src/lib/quiz.ts`, and have someone legal read the privacy and house rules pages. They are drafts.
