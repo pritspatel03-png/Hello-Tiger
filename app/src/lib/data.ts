@@ -30,7 +30,7 @@ export const useMatch = (id?: string) => { const m = useMatches(); return { ...m
 
 // ---------- one person ----------
 export type Prompt = { slot: number; question: string; answer: string; voice_path: string | null };
-export type Photo = { slot: number; path: string; blur_path: string; /** a person has looked at it. Until then only I see it */ okayed_at: string | null };
+export type Photo = { slot: number; path: string; blur_path: string; /** checked and fine. Until then only I see it */ okayed_at: string | null };
 type Person = { prompts: Prompt[]; photos: Photo[]; read: number; songs: string[] };
 // the database allows three prompts, photos and songs each, so only the people need a limit
 const people = batch<Person>(async (ids) => {

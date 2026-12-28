@@ -77,7 +77,7 @@ function Card({ m }: { m: Match }) {
   );
 }
 /** Their photo is still waiting for a person to check it */
-export const NoPhoto = ({ name }: { name: string }) => <View pointerEvents="none" style={[fill, { alignItems: 'center', paddingTop: 70, gap: 6 }]}><Text accessibilityElementsHidden style={{ fontFamily: font.title, fontSize: 140, lineHeight: 180, textTransform: 'uppercase', color: '#8a5a24' }}>{name[0]}</Text><Text style={{ fontFamily: font.semi, fontSize: 15, color: c.onDark }}>Photo on its way</Text></View>;
+export const NoPhoto = ({ name, half }: { name: string; half?: boolean }) => <View pointerEvents="none" style={[fill, { alignItems: 'center', paddingTop: half ? 24 : 70, gap: 6 }]}><Text accessibilityElementsHidden style={{ fontFamily: font.title, fontSize: half ? 84 : 140, lineHeight: half ? 108 : 180, textTransform: 'uppercase', color: '#8a5a24' }}>{name[0]}</Text><Text style={{ fontFamily: font.semi, fontSize: 15, color: c.onDark }}>Photo on its way</Text></View>;
 export const Superliked = () => <View style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 7, backgroundColor: '#ffc233' }}><Icon name="star" size={16} color={c.onGold} on /><Text style={{ fontFamily: font.heavy, fontSize: 14, color: c.onGold }}>Superliked you</Text></View>;
 /** The star, with how many are left this week */
 export function Super({ left, name, disabled, onPress }: { left?: number; name: string; disabled: boolean; onPress: () => unknown }) {

@@ -70,7 +70,7 @@ You hold who students are attracted to, their faces, their private messages and 
 - **Secret crush.** Dal IDs are short enough to guess, so a plain hash can be reversed. Use HMAC with a secret key kept outside the database. Three crushes at most, no changing them back and forth, and never email the person added.
 - **Calendar as a tracking tool.** Shared times end on Sunday, on block and on pass. "Free times" never includes a reason. Tell people exactly what is shared.
 - **Quiz answers.** Say why two people matched in general words. "You both want something real" is fine. Never show the other person's answer to a sensitive question.
-- **Selfie check.** A person compares, no face recognition. Deleted on decision or after 24 hours. Selfies and photos never go to an AI service.
+- **Selfie check.** A person compares, no face recognition. Deleted on decision or after 24 hours. Selfies and photos never go to an AI service. Our own small model (`web/lib/photo.ts`) looks at profile photos for nudity on our own server; when it isn’t sure, or breaks, a person decides.
 - **Unwanted pictures.** Chat has no photo upload. Keep it that way.
 - **Date wheel.** Ideas are text people type, so they can be rude. They go through the same report button as messages, 18 letters at most. The server spins, so nobody can fake a result.
 - **Half a photo.** Codes last 10 minutes and lock after 5 wrong tries. It never uses location. The picture is a drawing, so no real photo changes hands. Remind people to meet somewhere public.

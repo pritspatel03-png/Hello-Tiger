@@ -26,6 +26,7 @@ const test = (process.env.NEXT_PUBLIC_SITE_URL ?? '').endsWith('.vercel.app');
 
 const config: NextConfig = {
   poweredByHeader: false,
+  serverExternalPackages: ['@tensorflow/tfjs', 'nsfwjs'],
   outputFileTracingIncludes: { '/api/**/*': ['./public/email/*.png'] }, // pictures inside emails, see lib/server.ts
   async headers() {
     return [

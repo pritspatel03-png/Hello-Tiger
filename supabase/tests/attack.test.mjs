@@ -382,6 +382,14 @@ await as(NEW, 'update photos set path = $1 where slot = 1', [NEW + '/two.jpg']);
 check('a photo swapped while an admin looks is not okayed', !!(await okay(pic)).denied && !(await okay((await boss('select * from admin_photos()'))[0])).denied && blocked(await boss('select * from admin_photos()')));
 await as(NEW, 'update photos set path = $1 where slot = 1', [NEW + '/three.jpg']);
 check('a new photo in an okayed spot waits again', (await boss('select * from admin_photos()')).length === 1);
+// the photo check: only our server says so, and never for a file that was swapped meanwhile
+const say3 = (v, seen = 'now()') => db.query(`select photo_checked($1, 1::smallint, $2, ${seen}, $3, 0.1) d`, [NEW, NEW + '/three.jpg', v]).then((r) => r.rows[0].d);
+check('a student cannot pass their own photo, set its score or read the scores', !!(await as(NEW, `select photo_checked($1, 1::smallint, $2, now(), 'ok', 0)`, [NEW, NEW + '/three.jpg'])).denied && !!(await as(NEW, 'update photos set risk = 0')).denied && blocked(await as(NEW, 'select risk from photo_scores')) && !!(await as(NEW, 'select risk from photos')).denied);
+check('a photo swapped while the model looks is not okayed', (await say3('ok', `now() - interval '1 hour'`)) === false && (await boss('select * from admin_photos()')).length === 1);
+check('unsure stays with a person', (await say3('unsure')) === true && (await boss('select * from admin_photos()')).length === 1);
+check('a clean one is okayed, and the score names nobody', (await say3('ok')) === true && blocked(await boss('select * from admin_photos()')) && (await db.query('select * from photo_scores')).fields.map((f) => f.name).join() === 'id,risk,kept,by_person,at');
+await as(NEW, 'update photos set path = $1 where slot = 1', [NEW + '/four.jpg']);
+check('swapping it starts over', (await db.query('select risk, okayed_at from photos where user_id = $1', [NEW])).rows.every((x) => x.risk === null && x.okayed_at === null));
 check('the quiz, the launch email and data requests are closed to students', !!(await as(NEW, `update quiz set question = 'mine'`)).denied && (await as(NEW, 'select id from quiz')).length === 20 && blocked(await as(null, 'select id from quiz')) && (await all(['launch', 'email_counts', 'data_requests'], async (t) => !!(await as(NEW, `select * from ${t}`)).denied)));
 check('students cannot call the new server functions', await all([`data_copy('${BEN}')`, 'launch_next(5)', `launch_back('{}')`, `count_email('x', true)`, `leave_interest('ab123456@dal.ca')`, `login_wrong('aa000004@dal.ca')`], async (f) => !!(await as(NEW, 'select ' + f)).denied));
 await db.exec(`insert into answers (user_id, question_id, value) values ('${NEW}', 1, 0), ('${NEW}', 2, 0) on conflict do nothing`);
