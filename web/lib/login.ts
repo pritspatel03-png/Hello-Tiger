@@ -16,7 +16,7 @@ export type Setup = {
 };
 
 const COST = { N: 2 ** 16, r: 8, p: 2, maxmem: 256 * 1024 * 1024 }; // OWASP's scrypt setting: 64 MB per try
-const MINUTES = 15, EMAIL = /^[a-z]{2}[0-9]{6}@dal\.ca$/;
+const MINUTES = 15, EMAIL = /^(?=[^@]{2,40}@)[a-z0-9]+([._-][a-z0-9]+)*@dal\.ca$/;
 const derive = (p: string, salt: Buffer) => new Promise<Buffer>((ok, no) => scrypt(p.normalize('NFKC'), salt, 32, COST, (e, k) => (e ? no(e) : ok(k))));
 export const hashPassword = async (p: string) => { const salt = randomBytes(16); return `scrypt$${salt.toString('base64')}$${(await derive(p, salt)).toString('base64')}`; };
 const nobody = `scrypt$${Buffer.alloc(16).toString('base64')}$${Buffer.alloc(32).toString('base64')}`;
@@ -65,7 +65,7 @@ export function makeLogin(o: Setup) {
       // loose, because hundreds of people on campus Wi-Fi share one address. Getting a new token is not counted
       if (action !== 'refresh' && !(await db('allow', { p_key: `ip:${ip}/600`, p_max: 600, p_seconds: 600 }))) throw new Stop(429, SLOW);
 
-      const email = () => { const e = text('email').trim().toLowerCase(); if (!EMAIL.test(e)) throw new Stop(400, 'Use your Dal email, like ab123456@dal.ca.'); return e; };
+      const email = () => { const e = text('email').trim().toLowerCase(); if (!EMAIL.test(e)) throw new Stop(400, 'Use your Dal email, like ab123456@dal.ca or first.last@dal.ca.'); return e; };
       const human = async () => { if (!(await o.isHuman(text('human', 3000), o.ip(req)))) throw new Stop(400, 'Please try the check again.'); };
       const goodPassword = async () => { const p = text('password'); if (p.length < 10) throw new Stop(400, 'Use 10 characters or more.'); if (await (o.isLeaked ?? isLeaked)(p)) throw new Stop(400, 'That password has leaked from another site. Pick a different one.'); return p; };
       const start = async (account: string) => { const t = newToken(), device = text('device', 60) || (web ? 'Web browser' : 'Phone'), s = await db('new_session', { p_account: account, p_refresh: sha(t), p_device: device }); return give(account, s, false, t); };

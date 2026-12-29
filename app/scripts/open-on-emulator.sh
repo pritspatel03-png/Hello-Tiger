@@ -18,4 +18,23 @@ tap 'already have an account'; sleep 5
 adb exec-out screencap -p > emulator/2-login.png
 sees 'Forgot it' || { echo 'The log in page never showed'; exit 1; }
 if grep -q 'FATAL EXCEPTION' emulator/log.txt; then exit 1; fi
-echo 'Opens and moves between pages.'
+
+# which emails it takes. Bad ones stop on the phone. For good ones the internet is off, so "offline" means the address was fine and the live server is never asked
+put() { sees "content-desc=\"$1\"" || return 1; tap "content-desc=\"$1"; sleep 1; adb shell input keyevent KEYCODE_MOVE_END; adb shell input keyevent $(printf 'KEYCODE_DEL %.0s' $(seq 45)); adb shell input text "$2"; sleep 1; if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then adb shell input keyevent KEYCODE_BACK; sleep 1; fi; }
+try() { # address, the words that must show, picture
+  put 'Your Dal email' "$1" && put 'Password' 'not-a-real-password' || { echo "Could not type $1"; exit 1; }
+  sees 'content-desc="Password"'; tap 'content-desc="Password'; sleep 1; adb shell input keyevent KEYCODE_ENTER; sleep 4
+  sees "$2" || { adb exec-out screencap -p > "emulator/$3.png"; echo "$1 should show: $2"; exit 1; }
+  adb exec-out screencap -p > "emulator/$3.png"; echo "ok   $1"
+}
+adb shell svc wifi disable; adb shell svc data disable; sleep 3
+try 'first.last' 'offline' 3-dots
+try 'a..b' 'Use your Dal email' 4-two-dots
+try 'First.Last@dal.ca' 'offline' 5-whole-address
+try 'me@gmail.com' 'Use your Dal email' 6-gmail
+try 'ab123456' 'offline' 7-short
+try 'ab123456+1' 'Use your Dal email' 8-plus
+adb shell svc wifi enable; adb shell svc data enable
+adb logcat -d -s AndroidRuntime:E > emulator/log-end.txt || true
+if grep -q 'FATAL EXCEPTION' emulator/log-end.txt; then exit 1; fi
+echo 'Opens, moves between pages, and takes the right emails.'

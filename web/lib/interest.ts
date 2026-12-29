@@ -21,7 +21,7 @@ export function makeInterest(o: Setup) {
       if (b.website) return ok(); // a hidden box only bots fill in
       if (b.want === 'no') { await db('interest_no'); return ok(); }
       const email = String(b.email ?? '').trim().toLowerCase(), name = String(b.name ?? '').trim();
-      if (!/^[a-z]{2}[0-9]{6}@dal\.ca$/.test(email)) return say('Use your short Dal email, like ab123456.');
+      if (!/^(?=[^@]{2,40}@)[a-z0-9]+([._-][a-z0-9]+)*@dal\.ca$/.test(email)) return say('Use your Dal email, like ab123456 or first.last.');
       if (!name || name.length > 24 || /[<>\r\n]|https?:/i.test(name)) return say('Add your name.');
       if (typeof b.age !== 'number' || !Number.isInteger(b.age) || b.age > 99) return say('Add your age.');
       if (b.age < 18) return say('Hello Tiger is only for students 18 and older, so we can’t add you.'); // and nothing is saved

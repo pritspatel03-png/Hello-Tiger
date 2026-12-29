@@ -55,7 +55,7 @@ try {
     insert into messages (match_id, sender, kind, body, created_at) select (select id from matches where '${me}' in (a, b) order by id limit 1), '${me}', 'text', 'hi', now() - interval '1 minute' from generate_series(2, ${them.length});
     insert into game_answers select m.id, 'flags', 0, t.id, 'red' from t join matches m on m.a = least(t.id, '${me}') and m.b = greatest(t.id, '${me}');`);
   for (const id of others) for (const [bucket, name, contentType] of [['photos', 'a.jpg', 'image/jpeg'], ['blurs', 'b.jpg', 'image/jpeg'], ['voice', NOTE, 'audio/m4a']]) assert.equal((await root.storage.from(bucket).upload(`${id}/${name}`, jpg, { contentType })).error, null);
-  const more = (from, to) => sql(`insert into events (title, place, starts_at, approved_at) select 'zx test ' || i, 'Oval', now() + i * interval '1 minute', now() from generate_series(${from}, ${to}) i;
+  const more = (from, to) => sql(`insert into events (title, place, starts_at, approved_at) select 'zx test ' || i, 'Oval', now() - interval '170 minutes' + i * interval '1 second', now() from generate_series(${from}, ${to}) i;
     insert into reports (reporter, about, reason, message_ids) select m.sender, '${few}', 'test', array[m.id] from messages m where m.kind = 'voice' and m.sender in (${list(others.slice(from - 1, to))}) and m.match_id in (select id from matches where '${many}' in (a, b));`);
 
   const photo = (p) => link(p.read >= p.prompts.length ? 'photos' : 'blurs', p.read >= p.prompts.length ? p.photos[0].path : p.photos[0].blur_path);

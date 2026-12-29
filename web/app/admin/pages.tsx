@@ -215,7 +215,7 @@ function Everyone() {
   useEffect(() => { const t = setTimeout(() => setQ(typed.trim()), 250); return () => clearTimeout(t); }, [typed]);
   const list = useMore<Row>((before) => call('admin_people', { q, show, before: before?.number ?? null }), q + '|' + show);
   return <><Head>Everyone</Head>
-    <div className="find"><input type="search" aria-label="Search by user number or email" placeholder="User number or full Dal email" value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={40} autoCapitalize="none" /><Pick of={[['all', 'All'], ['reported', 'Reported'], ['paused', 'Paused'], ['removed', 'Removed']]} on={show} set={setShow} /></div>
+    <div className="find"><input type="search" aria-label="Search by user number or email" placeholder="User number or full Dal email" value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={47} autoCapitalize="none" /><Pick of={[['all', 'All'], ['reported', 'Reported'], ['paused', 'Paused'], ['removed', 'Removed']]} on={show} set={setShow} /></div>
     <Wait of={list}>{() => <div className="table people"><div className="th"><span>Number</span><span>Faculty</span><span>Joined</span><span>Reports</span><span>Status</span></div>
       {list.data!.map((u) => <a key={u.number} href={'#users/' + u.number} onClick={() => { opening.why = 'Opened from the list'; }}><b>{String(u.number).padStart(4, '0')}</b><span>{u.faculty ?? 'Not yet'}</span><span className="soft">{date(u.joined)}</span><b className={u.reports ? 'hot' : 'soft'}>{u.reports || 'None'}</b><b className={STATUS[u.status][1]}>{STATUS[u.status][0]}</b></a>)}
       {!list.data!.length && <p className="soft pad">{q ? 'Nobody matches that. Try the whole email.' : 'Nobody here.'}</p>}</div>}</Wait>

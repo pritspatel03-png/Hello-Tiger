@@ -119,9 +119,9 @@ export function Field({ label, end, bad, right, secureTextEntry, multiline, ...p
     </View>
   );
 }
-/** ab123456, with @dal.ca already written */
+/** ab123456 or first.last, with @dal.ca already written */
 export const DalField = ({ value, onChange, label = 'Your Dal email' }: { value: string; onChange: (t: string) => void; label?: string }) => (
-  <Field label={label} end="@dal.ca" value={value} onChangeText={(t) => onChange(t.replace(/@dal\.ca$/i, ''))} autoCapitalize="none" autoCorrect={false} autoComplete="username" placeholder="ab123456" maxLength={24} />
+  <Field label={label} end="@dal.ca" value={value} onChangeText={onChange} onBlur={() => onChange(value.trim().replace(/@dal\.ca$/i, ''))} autoCapitalize="none" autoCorrect={false} autoComplete="username" placeholder="ab123456" maxLength={47} />
 );
 
 /** Looks like a field, opens a list */

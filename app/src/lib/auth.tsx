@@ -7,9 +7,9 @@ import { Button, c, Err, font, Lines, Line, P, Page, Tap, Title } from './ui';
 
 export const dal = (text: string) => {
   const email = text.trim().toLowerCase().replace(/^([^@]+)$/, '$1@dal.ca');
-  return /^[a-z]{2}\d{6}@dal\.ca$/.test(email) ? email : null;
+  return /^(?=[^@]{2,40}@)[a-z0-9]+([._-][a-z0-9]+)*@dal\.ca$/.test(email) ? email : null;
 };
-export const NOT_DAL = 'Use your short Dal email, like ab123456.';
+export const NOT_DAL = 'Use your Dal email, like ab123456 or first.last.';
 /** Shown to you alone, in "Where you're logged in" */
 export const device = () => (Platform.OS === 'web' ? 'Web browser' : Device.modelName ?? (Platform.OS === 'ios' ? 'iPhone' : 'Android phone')).slice(0, 60);
 
@@ -38,7 +38,7 @@ export function Code({ title, text, button, check, resend, robot }: { title: str
     <Page back={false} bar="Can’t get in?" title="Let’s get you in." right={<Tap label="Back" onPress={() => setHelp(false)} />}
       foot={<>{robot}<Button label="Send a new code" onPress={again} />{SUPPORT_EMAIL ? <Button kind="plain" label="Email a real person" onPress={() => void Linking.openURL('mailto:' + SUPPORT_EMAIL)} /> : null}<Err>{err}</Err></>}>
       <Lines>
-        <Line title="Look in Junk" note="Dal email often puts new senders there first." /><Line title="Use your short address" note="Try ab123456@dal.ca, not first.last@dal.ca." />
+        <Line title="Look in Junk" note="Dal email often puts new senders there first." /><Line title="Try your other address" note="If you have both ab123456 and first.last, try the one you log in to Dal with." />
         <Line title="Wait one minute" note="Codes can be slow when lots of people join at once." /><Line title="Just graduated?" note="You need an active student email to join." />
       </Lines>
     </Page>

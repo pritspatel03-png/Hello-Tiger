@@ -25,7 +25,7 @@ export default function Blocked() {
       <Title size={52}>They can’t see you.</Title><P dim>No match, no chat, no hint that you blocked them.</P>
       {q.data ? <Lines>{q.data.map((b) => <Line key={b.id} title={b.who} right={<Button kind="plain" tall={46} label="Unblock" onPress={() => undo(b.id)} />} />)}</Lines> : <Skeleton rows={2} />}
       <View style={{ flexDirection: 'row', gap: 10, alignItems: 'flex-end' }}><View style={{ flex: 1 }}><DalField label="Block someone before you match" value={id} onChange={setId} /></View><View style={{ width: 88 }}><Button tall={62} label="Block" disabled={!id.trim()} onPress={block} /></View></View>
-      <P dim small>Useful for exes, TAs and roommates.</P><Err>{err}</Err>
+      <P dim small>Useful for exes, TAs and roommates. If they have two Dal emails, like ab123456 and first.last, block both.</P><Err>{err}</Err>
     </Page>
   );
 }

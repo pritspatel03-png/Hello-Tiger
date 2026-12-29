@@ -256,7 +256,8 @@ check('every table has row level security', (await db.query(`select count(*) n f
 // ---------- added for photos, reports, age and admin ----------
 await db.exec("update profiles set status = 'active'");
 const NEW = id(5), mail = async (e) => db.query(`insert into login.accounts (id, email) values ('${NEW}', $1)`, [e]).then(() => false, () => true);
-check('only Dal emails can sign up', (await mail('a@gmail.com')) && (await mail('ab123456@dal.ca.evil.com')) && (await mail('ab123456+x@dal.ca')));
+check('only Dal emails can sign up', (await mail('a@gmail.com')) && (await mail('ab123456@dal.ca.evil.com')) && (await mail('ab123456+x@dal.ca')) && (await mail('.a@dal.ca')) && (await mail('a..b@dal.ca')) && (await mail('a'.repeat(41) + '@dal.ca')));
+check('first.last@dal.ca can sign up', !(await mail('first.last-o_b2@dal.ca')) && !!(await db.query(`delete from login.accounts where id = '${NEW}'`)));
 await db.query(`insert into login.accounts (id, email) values ('${NEW}', 'zz999999@dal.ca')`);
 await as(NEW, `insert into profiles (id, first_name, faculty, year) values ($1, 'New', 'Arts', '1st')`, [NEW]);
 check('under 18 is refused', !!(await as(NEW, `insert into private_details (user_id, adult_confirmed_at, birth_date) values ($1, now(), current_date - interval '17 years')`, [NEW])).denied);

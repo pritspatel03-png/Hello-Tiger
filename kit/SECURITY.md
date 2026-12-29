@@ -22,7 +22,7 @@ You hold who students are attracted to, their faces, their private messages and 
 - **Finding out who uses the app.** Sign up, log in and reset must give the same words and take about the same time whether or not the account exists. On a dating app, "this email is registered" is itself a leak.
 - **Leaked passwords.** Our server checks Have I Been Pwned without sending the password. 10 characters or more.
 - **Stolen session.** On phones, the long key sits in the Keychain or Keystore (`app/src/lib/login.ts`). On the website, use HttpOnly, Secure, SameSite=Lax cookies. A password change logs out every other device.
-- **Fake Dal emails.** Check the ending on the server, after lowercasing and trimming. Reject `ab123456@dal.ca.evil.com` and plus signs.
+- **Fake Dal emails.** Check the ending on the server, after lowercasing and trimming. Reject `ab123456@dal.ca.evil.com` and plus signs. Dots are allowed (`first.last@dal.ca`), so one person can have two addresses: ban and block both.
 - **Banned people coming back.** Ban the Dal ID, not just the account. Keep a keyed hash of banned IDs after deletion, and say so in the privacy page.
 
 ### Database (Supabase)
