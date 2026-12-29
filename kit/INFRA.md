@@ -30,6 +30,8 @@ The app talks only to Supabase. Other services are called from server functions,
 | Data | Made up | Made up | Real students |
 | Email | Caught locally, never sent | Only to your team | Everyone |
 
+For now the first two columns are one: `node staging.mjs` on your computer, as the free plan has room for only two projects.
+
 Real student data never goes into test. Test keys never work on live.
 
 ## Accounts to open

@@ -21,6 +21,12 @@ Copy `.env.example` to `web/.env.local` and `app/.env`, and fill in from `npx su
 
 **Login keys:** `npx supabase gen signing-key --algorithm ES256` makes `supabase/signing_keys.json` (never in git). The same key goes in `LOGIN_SIGNING_KEY`. Emails with codes show in the terminal of `npm run dev`.
 
+## Staging and live
+
+Staging is this computer: `node staging.mjs`, then open http://localhost:3100 and http://localhost:3100/admin. Made-up people only (`node supabase/tests/seed-full.mjs`), no emails sent, and it stops if a settings file points at the live database.
+
+Live is the Supabase project: real students only. Never run seeds or tests there. Try every database change on staging before `npx supabase db push`.
+
 ## Tests
 
 ```bash
