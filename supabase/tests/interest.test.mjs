@@ -16,9 +16,10 @@ check('a real answer is saved, and waits', (await go(good)).ok && rows() === 1 &
 check('it does not make an account', sql(`select count(*) from login.accounts where email = '${good.email}'`) === '0');
 check('a made-up link does nothing', (await go({ confirm: 'x'.repeat(43) })).status === 400);
 const key = mail[0].link.split('=')[1];
-check('the emailed link confirms, once', (await go({ confirm: key })).ok && sql('select confirmed_at is not null from public.interest') === 't' && (await go({ confirm: key })).status === 400);
+check('the emailed link confirms, and says the same when opened again', (await go({ confirm: key })).ok && sql('select confirmed_at is not null from public.interest') === 't' && (await go({ confirm: key })).ok);
 check('filling it in again changes nothing until the emailed link is opened', (await go({ ...good, name: 'Sam', want: 'maybe', age: 21, device: 'android' })).ok && sql('select first_name from public.interest') === 'Alex' && mail.length === 2);
 check('then the new answers are saved, still one row and still confirmed', (await go({ confirm: mail[1].link.split('=')[1] })).ok && sql("select concat_ws(',', first_name, want, age, device, confirmed_at is not null, next is null) from public.interest") === 'Sam,maybe,21,android,t,t');
+check('a newer link replaces the old one, and a link runs out after 7 days', (await go({ confirm: key })).status === 400 && (sql("update public.interest set created_at = now() - interval '8 days'"), (await go({ confirm: mail[1].link.split('=')[1] })).status === 400));
 for (let i = 0; i < 6; i++) await go({ ...good, email: 'ab100010@dal.ca' });
 check('two emails per person in ten minutes at most', mail.length === 4);
 console.log(bad ? `\n${bad} of ${n} FAILED` : `\nAll ${n} form checks passed.`); process.exit(bad ? 1 : 0);

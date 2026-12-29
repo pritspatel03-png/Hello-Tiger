@@ -236,10 +236,25 @@ form.onsubmit = async (e) => {
   }
   finish();
 };
-$('again').onclick = () => { card.classList.remove('done'); sent = false; };
-// the link in the confirm email opens this page with #confirm=...
+const change = () => { card.classList.remove('done'); sent = false; };
+$('again').onclick = change;
+// the link in the confirm email opens this page with #confirm=... It asks first: mail scanners open every link before the student does, and must not confirm for them
 const key = /^#confirm=([\w-]{43})$/.exec(location.hash)?.[1];
-if (SAVE && key) { history.replaceState(null, '', location.pathname); fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: key }) }).then((r) => { $('tn').textContent = r.ok ? 'You’re on the list.' : 'That link is old.'; $('tm').textContent = r.ok ? 'We’ll email you when the app is ready.' : 'Fill in the form again and we’ll send a new one.'; card.classList.add('done'); $('join').scrollIntoView(); }); }
+if (SAVE && key) {
+  const b = $('again'), show = (title, text, button, then) => { $('tn').textContent = title; $('tm').textContent = text; b.textContent = button; b.onclick = then; b.disabled = false; };
+  const confirm = async () => {
+    b.disabled = true;
+    try {
+      const r = await fetch(SAVE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: key }) });
+      if (r.ok) show('You’re on the list.', 'We’ll email you when the app is ready.', 'Change my answer', change);
+      else if (r.status === 400) show('That link has run out.', 'If you confirmed before, you’re on the list. If not, fill in the form again and we’ll send a new link.', 'Open the form', change);
+      else throw 0;
+      history.replaceState(null, '', location.pathname);
+    } catch { show('That didn’t work.', 'Check your internet and try again in a minute.', 'Try again', confirm); }
+  };
+  show('One last tap.', 'Press the button to join the list.', 'Yes, that’s me', confirm);
+  card.classList.add('done'); $('join').scrollIntoView();
+}
 // the robot check loads when someone gets near the form, not before
 let check; const box = $('human');
 const near = new IntersectionObserver((l) => { if (!l[0].isIntersecting) return; near.disconnect(); window.humanReady = () => { check = window.turnstile.render(box, { sitekey: box.dataset.key, theme: 'dark', size: 'flexible', appearance: 'interaction-only' }); }; const x = document.createElement('script'); x.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=humanReady'; x.async = true; document.head.append(x); }, { rootMargin: '600px' });
