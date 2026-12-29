@@ -110,7 +110,7 @@ function Inside({ leave, again }: { leave: (how: 'logout' | 'logout-all', then: 
   const { View } = PAGES[at.id], link = (id: string) => { const { title, n } = PAGES[id], k = stats && n ? stats[n] : 0; return <a key={id} href={'#' + id} aria-current={at.id === id ? 'page' : undefined} className={id === 'logout' ? 'bye' : undefined}><span>{title}</span>{k > 0 && <b>{k}</b>}</a>; };
   return (
     <div className="admin">
-      <nav aria-label="Admin" ref={nav}><div className="mark">Hello <span>Tiger</span></div>{Object.keys(PAGES).slice(0, 12).map(link)}<hr />{link('me')}{link('logout')}</nav>
+      <nav aria-label="Admin" ref={nav}><div className="mark">Hello <span>Tiger</span></div>{Object.keys(PAGES).slice(0, 13).map(link)}<hr />{link('me')}{link('logout')}</nav>
       <main key={at.id + at.more}>{stats ? <Shell value={{ stats, refresh }}><View more={at.more} leave={leave} again={again} /></Shell> : bad ? <div className="oops"><p role="alert">{bad}</p><button className="plain" onClick={() => void refresh()}>Try again</button></div> : <div className="wait" role="status" aria-label="Loading"><i /><i /><i /></div>}</main>
     </div>
   );

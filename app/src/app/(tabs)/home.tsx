@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/empty/EmptyState';
 import { atMatchTime } from '@/lib/cache';
 import { Deck } from '@/lib/Deck';
-import { useAlerts, useCounts, useMatches } from '@/lib/data';
+import { useAlerts, useCounts, useMatches, useShow } from '@/lib/data';
 import { useMe } from '@/lib/me';
 import { usePageChange } from '@/lib/PageChange';
 import { MATCH_DAY } from '@/lib/quiz';
@@ -24,7 +24,7 @@ function Digit({ n, i }: { n: number; i: number }) {
 
 export default function Home() {
   const router = useRouter(), go = usePageChange(), safe = useSafeAreaInsets(), { me, uid } = useMe();
-  const { matches, released, load } = useMatches(), counts = useCounts(uid).data, fresh = useAlerts().data?.some((a) => !a.seen_at);
+  const { q, matches, released, load } = useMatches(), show = useShow(q, 'error', false), counts = useCounts(uid).data, fresh = useAlerts().data?.some((a) => !a.seen_at);
   const [now, setNow] = useState(() => Date.now());
   const left = Math.max(0, Math.ceil((+MATCH_DAY - now) / 1000)), days = Math.ceil(left / 86400), waiting = !released && left < 3600;
 
@@ -50,6 +50,8 @@ export default function Home() {
       </View>
     </Page>
   );
+  // no countdown while we don't know if the matches are out
+  if (show === 'error' || show === 'offline') return <EmptyState state={show} inTab on={{ retry: () => void load() }} />;
   const line = (title: string, note: string, to: Href) => (
     <Pressable accessibilityRole="button" onPress={() => router.push(to)} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 60, borderBottomWidth: 2, borderBottomColor: c.line }}>
       <Text style={{ flex: 1, fontFamily: font.bold, fontSize: 17, color: c.cream }}>{title}</Text><Text style={{ fontFamily: font.body, fontSize: 15, color: c.sand }}>{note}</Text><Icon name="next" size={18} color={c.sand} />

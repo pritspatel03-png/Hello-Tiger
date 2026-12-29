@@ -32,13 +32,14 @@ export function EmptyState({ state, name = 'your match', reason = 'breaking the 
   const press = (b: StateButton) => (b.act ? on[b.act]?.() : b.to && router.push((b.to.replace('[id]', chatId) + (chatId ? `?id=${chatId}&name=${encodeURIComponent(name)}` : '')) as Href));
   // Shorter phones get a shorter sky, never smaller words
   const tall = Math.round(Math.max(250, s.tall - Math.max(0, 844 - height) * 0.7));
+  const back = s.back ?? (!inTab && (state === 'error' || state === 'offline') && router.canGoBack() ? '/home' : undefined);
   return (
     <ScrollView style={st.page} contentContainerStyle={st.grow} bounces={false}>
       <View>
         <Scene name={s.scene} tall={tall} style={st.scene} />
         {!!s.heading && <Text style={[st.heading, { top: safe.top + 10 }]}>{s.heading}</Text>}
-        {!!s.back && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(s.back as Href))} style={[st.back, { top: safe.top + 8 }]}>
+        {!!back && (
+          <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={() => (router.canGoBack() ? router.back() : router.replace(back as Href))} style={[st.back, { top: safe.top + 8 }]}>
             <Icon name="back" size={21} color="#fff3d6" />
           </Pressable>
         )}

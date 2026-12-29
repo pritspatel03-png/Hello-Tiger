@@ -428,6 +428,18 @@ await db.exec(`update login.accounts set wrong_tries = 5 where email = 'aa000004
 check('five wrong passwords on an admin lock it, log it, and name who to tell, once', (await db.query(`select login_wrong('aa000004@dal.ca') w`)).rows[0].w.join() === 'aa000004@dal.ca' && (await db.query(`select login_wrong('aa000004@dal.ca') w`)).rows[0].w.length === 0 && (await lines('locked')) === 1);
 const lists = []; for (const q of [...['all', 'people', 'photos', 'logins'].map((x) => `select * from admin_history('${x}')`), 'select * from admin_reports(true)', 'select admin_me() j', 'select admin_today() j', 'select admin_stats() j', 'select admin_emails() j', 'select admin_quiz() j', `select admin_start_over('again')`, 'select admin_match_input() j']) lists.push(await boss(q));
 check('every admin page loads', lists.every((x) => !x.denied)); for (const x of lists) if (x.denied) console.log(x.denied);
+// what went wrong: counted, never who
+for (let i = 0; i < 3; i++) await as(ANA, `select app_problem('load matches', 'PGRST301')`);
+await as(ANA, `select app_problem('crash', 'aa000001@dal.ca said hi')`); await db.exec(`select problem('login code', 'failed'); select job_done('backup', '')`);
+const health = async () => (await boss('select admin_health() j'))[0].j, seen = (await health()).problems;
+check('the admin sees what broke and how often, and an email never gets in', seen.find((p) => p.place === 'app load matches').times === 3 && seen.some((p) => p.place === 'site login code') && !JSON.stringify(seen).includes('dal.ca') && !!(await health()).jobs.backup.at);
+check('students cannot read it, fake the server, or say a backup ran', (await Promise.all(['select admin_health()', 'select * from problems', 'select * from jobs', `select problem('x', 'x')`, `select job_done('backup', '')`, `select private.note_problem('x', 'x', 9)`].map((q) => as(ANA, q)))).every((r) => r.denied) && !!(await as(null, `select app_problem('x', 'x')`)).denied);
+for (let i = 0; i < 120; i++) await as(ANA, `select app_problem('page ${i}', 'x')`);
+await db.exec(`delete from alerts; delete from push_tokens; insert into push_tokens (user_id, token) values ('${BOSS}', 'ExponentPushToken[y]'); insert into alerts (user_id, kind) values ('${BOSS}', 'report')`);
+const take = async () => (await db.query('select take_alerts() t')).rows[0].t.length, first = await take(), none = await take(); await db.query(`select alerts_back('{"ExponentPushToken[y]"}')`);
+check('an alert Expo refused is sent again, and students cannot ask for that', first === 1 && none === 0 && (await take()) === 1 && !!(await as(ANA, `select alerts_back('{x}')`)).denied);
+check('a changed app cannot fill the table', await count(`select count(*) n from problems where place like 'app %'`) === 100);
+check('an empty database never means every file is unused', (await db.exec(`begin; insert into storage.objects (bucket_id, name) values ('photos', 'x/y-l.jpg')`), (await db.query('select unused_files() f')).rows[0].f.length > 0) && (await db.exec('set local session_replication_role = replica; delete from login.accounts'), (await db.query('select unused_files() f')).rows[0].f.length === 0)); await db.exec('rollback');
 await db.query('select login_delete($1)', [NEW]);
 check('deleting an account leaves only its number in the requests', (await boss('select admin_requests() r'))[0].r.done.some((x) => x.kind === 'delete') && (await db.query('select account from data_requests where account is not null')).rows.length === 0);
 await boss(`select admin_new_phone($1, 'lost it')`, [BOSS]);

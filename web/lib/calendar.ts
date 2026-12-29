@@ -3,7 +3,7 @@ import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEq
 import { event } from './dates';
 import { busyTimes } from './ics';
 import { fetchCalendar } from './safe-fetch';
-import { need, secretClient } from './server';
+import { need, secretClient, oops } from './server';
 
 export type Kind = 'google' | 'outlook' | 'link' | 'file';
 type Slot = [string, string];
@@ -79,7 +79,7 @@ export async function syncDue() {
       if (c.kind === 'link') return await addLink(c.user_id, secret);
       const t = await tokens(c.kind, { grant_type: 'refresh_token', refresh_token: secret });
       await save(c.user_id, c.kind, await read(c.kind, t.access_token), t.refresh_token ?? secret);
-    } catch { console.error('calendar sync failed', c.kind); }
+    } catch (e) { await oops('calendar ' + c.kind, e); }
   }));
 }
 
@@ -105,7 +105,7 @@ export async function syncDates(mid: number | null = null) {
         await run('date_done', { who, mid: d.message_id, off: d.off });
       }
     } catch (x) {
-      console.error('dates failed', (x as Error).message);
+      await oops('dates to Google', x);
       // they deleted the calendar, or took the permission back: the switch goes off, so the app tells the truth
       if (/^google (token 400|401|404|410)$/.test((x as Error).message)) await run('dates_to', { who, cal: null }).catch(() => {});
     }

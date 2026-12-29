@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { allow, asStudent, need, no, student } from '@/lib/server';
+import { allow, asStudent, need, no, oops, student } from '@/lib/server';
 
 const daily = async (path: string, body: object) => {
   const r = await fetch('https://api.daily.co/v1/' + path, { method: 'POST', headers: { Authorization: 'Bearer ' + need('DAILY_KEY'), 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(8000) });
@@ -25,5 +25,5 @@ export async function POST(req: Request) {
     const { url } = await room.json() as { url?: string };
     if (!t.ok || !t.data.token || !url) throw new Error('daily');
     return Response.json({ url, token: t.data.token, kind: kind.data });
-  } catch { return no('The call didn’t connect. Try again.', 502); }
+  } catch (e) { await oops('calls', e); return no('The call didn’t connect. Try again.', 502); }
 }

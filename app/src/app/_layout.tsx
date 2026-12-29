@@ -3,7 +3,7 @@ import { Inter_400Regular, Inter_600SemiBold, Inter_700Bold, Inter_800ExtraBold,
 import * as Sentry from '@sentry/react-native';
 import { useQuery } from '@tanstack/react-query';
 import Constants from 'expo-constants';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
@@ -22,6 +22,7 @@ import { PageChangeProvider } from '@/lib/PageChange';
 import { SUPPORT_EMAIL } from '@/lib/quiz';
 import { c, look } from '@/lib/theme';
 import { longDay } from '@/lib/time';
+import { trouble } from '@/lib/trouble';
 import { Mark, Page } from '@/lib/ui';
 
 SplashScreen.preventAutoHideAsync();
@@ -42,10 +43,10 @@ function Live() { useLive(); return null; }
 
 function Screens() {
   const { loading, uid, onboarded, me, error, refresh } = useMe(), online = useOnline();
-  const [leaving, setLeaving] = useState(false), config = useQuery({ queryKey: ['config'], queryFn: loadConfig });
+  const [leaving, setLeaving] = useState(false), config = useQuery({ queryKey: ['config'], queryFn: loadConfig, refetchInterval: 5 * 60_000 }); // so an open app notices when we close it
   const gate = pickGate({ closedMessage: config.data?.closed_message, appVersion: VERSION, minVersion: config.data?.min_version ?? '0', status: me?.status });
   if ((gate === 'removed' || gate === 'suspended') && leaving && uid) return <Delete stay={() => setLeaving(false)} />;
-  if (gate) return <EmptyState state={gate} reason={gate === 'suspended' ? (me?.suspended_until ? longDay(new Date(me.suspended_until)) : 'we’ve looked into it') : undefined} on={{ retry: () => void config.refetch(), openStore: () => void Linking.openURL(STORE), appeal: SUPPORT_EMAIL ? () => void Linking.openURL('mailto:' + SUPPORT_EMAIL) : undefined, deleteMe: () => setLeaving(true), logOut: () => void logOut() }} />;
+  if (gate) return <EmptyState state={gate} reason={gate === 'suspended' ? (me?.suspended_until ? longDay(new Date(me.suspended_until)) : 'we’ve looked into it') : gate === 'repairs' ? config.data!.closed_message! : undefined} on={{ retry: () => void config.refetch(), openStore: () => void Linking.openURL(STORE), appeal: SUPPORT_EMAIL ? () => void Linking.openURL('mailto:' + SUPPORT_EMAIL) : undefined, deleteMe: () => setLeaving(true), logOut: () => void logOut() }} />;
   if (error) { const s = pickState({ data: undefined, isPending: false, error }, { online, empty: 'error' }); return <EmptyState state={s === 'offline' ? 'offline' : 'error'} on={{ retry: () => void refresh() }} />; }
   if (loading) return <Page scroll={false}><Mark /></Page>;
 
@@ -72,6 +73,11 @@ function Screens() {
   );
 }
 
+/** A page that crashes shows this, never a white screen */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { void SplashScreen.hideAsync(); trouble('page crash', error); }, [error]);
+  return <EmptyState state="error" on={{ retry: () => void retry() }} />;
+}
 export default Sentry.wrap(Layout);
 function Layout() {
   const [fonts, failed] = useFonts({ Anton: Anton_400Regular, 'Inter-Regular': Inter_400Regular, 'Inter-Semi': Inter_600SemiBold, 'Inter-Bold': Inter_700Bold, 'Inter-ExtraBold': Inter_800ExtraBold });

@@ -1,7 +1,7 @@
 import { timingSafeEqual } from 'node:crypto';
 import { syncDates, syncDue } from '@/lib/calendar';
 import { checkPhotos } from '@/lib/photos';
-import { ring, secretClient } from '@/lib/server';
+import { oops, ring, secretClient } from '@/lib/server';
 
 export const maxDuration = 300;
 // Called every hour by .github/workflows/cleanup.yml. Each job runs even if another one fails.
@@ -35,7 +35,8 @@ async function run(req: Request) {
   };
   const failed: string[] = [];
   for (const [name, job] of Object.entries(jobs)) try { await job(); } catch { failed.push(name); }
-  if (failed.length) console.error('cron failed:', failed.join(', '));
+  for (const name of failed) await oops('clean-up ' + name);
+  await db.rpc('job_done', { p_name: 'clean-up', p_failed: failed.join(', ') }); // the admin page says when this last ran
   return Response.json({ failed }, { status: failed.length ? 500 : 200 });
 }
 export const POST = run, GET = run; // Vercel's own timer uses GET

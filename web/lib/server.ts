@@ -45,7 +45,7 @@ async function send(to: string, mail: SendMailOptions, via?: ReturnType<typeof m
   try {
     await (via ?? mailer()).sendMail({ from: { name: 'Hello Tiger', address: need('SMTP_USER') }, to, ...mail });
     return true;
-  } catch (e) { console.error('email failed', (e as { code?: string }).code ?? 'unknown'); return false; } // the full error can hold an address
+  } catch (e) { await oops('email', e); return false; } // the full error can hold an address
 }
 
 /** Removes a deleted student's files at once. If this fails, the hourly clean-up finds them. */
@@ -59,32 +59,42 @@ export async function wipe(account: string) {
 
 /** Who is asking? Checks the signature, the time, and that the login was not ended. Anything odd means nobody. */
 export async function student(req: Request): Promise<string | null> {
+  let sub: string, session: string;
   try {
     const [h, p, s] = (req.headers.get('authorization') ?? '').replace('Bearer ', '').split('.');
     const { kty, crv, x, y } = JSON.parse(need('LOGIN_SIGNING_KEY')), key = { kty, crv, x, y }; // the public half is enough to check
     if (!verify('sha256', Buffer.from(h + '.' + p), { key: createPublicKey({ key, format: 'jwk' }), dsaEncoding: 'ieee-p1363' }, Buffer.from(s, 'base64url'))) return null;
     const c = JSON.parse(Buffer.from(p, 'base64url').toString()) as { sub: string; session_id: string; exp: number };
     if (c.exp < Date.now() / 1000) return null;
-    const live = await secretClient().rpc('login_live', { p_account: c.sub, p_session: c.session_id });
-    return live.data === true ? c.sub : null;
+    sub = c.sub; session = c.session_id;
   } catch { return null; }
+  const live = await secretClient().rpc('login_live', { p_account: sub, p_session: session });
+  if (live.error) { await oops('login check', live.error); throw new Error('login check'); } // the database is down, which is not "log in again". Still nobody gets in
+  return live.data === true ? sub : null;
 }
 export const allow = async (key: string, max: number, seconds: number) => (await secretClient().rpc('login_allow', { p_key: `${key}/${seconds}`, p_max: max, p_seconds: seconds })).data === true;
+/** Something broke. Vercel's log gets one line, and the admin's "Is it working?" page counts it. Only a place and a kind: never who, never the error's words. */
+export async function oops(place: string, e?: unknown) {
+  const x = (e ?? {}) as { code?: unknown; message?: string }, what = String(x.code ?? (/^[a-z_]{3,30}( \d{3})?$/.test(x.message ?? '') ? x.message : 'failed')); // "google 500" is our own word for it
+  console.error(place, what);
+  await secretClient().rpc('problem', { p_place: place, p_what: what }).abortSignal(AbortSignal.timeout(3000)).then(() => {}, () => {}); // the database itself may be what broke
+}
 export const no = (error: string, status: number) => Response.json({ error }, { status });
 
 /** Phones show only this text. Never a name or a message on the lock screen. */
 export async function push(tokens: string[], body: string) {
-  let sent = 0;
+  let sent = 0; const failed: string[] = [];
   for (let i = 0; i < tokens.length; i += 100) { // Expo takes 100 at a time
-    const r = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.EXPO_ACCESS_TOKEN && { Authorization: 'Bearer ' + process.env.EXPO_ACCESS_TOKEN }) }, body: JSON.stringify(tokens.slice(i, i + 100).map((to) => ({ to, body, sound: 'default' }))) });
-    if (r.ok) sent += Math.min(100, tokens.length - i); else console.error('push failed', r.status);
+    const some = tokens.slice(i, i + 100), r = await fetch('https://exp.host/--/api/v2/push/send', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(process.env.EXPO_ACCESS_TOKEN && { Authorization: 'Bearer ' + process.env.EXPO_ACCESS_TOKEN }) }, body: JSON.stringify(some.map((to) => ({ to, body, sound: 'default' }))), signal: AbortSignal.timeout(15_000) }).catch(() => null); // one bad batch must not stop the rest, or the emails after it
+    if (r?.ok) sent += some.length; else { failed.push(...some); await oops('phone alerts', new Error('expo ' + (r?.status ?? 503))); }
   }
-  return sent;
+  return { sent, failed };
 }
 export async function ring() {
   const { data, error } = await secretClient().rpc('take_alerts');
   if (error) throw new Error('take_alerts');
-  return push(data as string[], 'New message');
+  const { failed } = await push(data as string[], 'New message');
+  if (failed.length) await secretClient().rpc('alerts_back', { p_tokens: failed }); // the next ring, or the hourly job, tries again
 }
 
 /** The unsubscribe link. Signed, so nobody can take someone else off the list. */

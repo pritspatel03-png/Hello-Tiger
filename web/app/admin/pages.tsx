@@ -34,6 +34,31 @@ function Today() {
   }}</Wait></>;
 }
 
+// ---------- is it working? ----------
+type Health = { db_mb: number; files_mb: number; jobs: Record<string, { at: string; failed: string }>; problems: { place: string; what: string; times: number; last_at: string }[] };
+const LATE = { backup: 1, 'clean-up': 0.125 }; // days
+const MEANS: [string, string][] = [
+  ['site email', 'An email didn’t go out. Check the Gmail app password, and the limit of about 500 a day.'], ['site login', 'Someone couldn’t log in or sign up, and it was our fault. The database may have been down.'],
+  ['site phone alerts', 'Alerts didn’t reach phones.'], ['site photo check', 'New photos weren’t checked. They wait in Photo checks.'], ['site clean-up', 'Part of the hourly clean-up didn’t finish. It tries again next hour.'],
+  ['site calendar', 'A calendar didn’t sync. One person is normal, many means the Google key.'], ['site dates', 'A date didn’t reach someone’s Google Calendar.'], ['site admin', 'Something in this admin site failed.'],
+  ['app page crash', 'A page of the app broke while someone was using it.'], ['app crash', 'The app closed by itself on someone’s phone.'], ['app load', 'A page didn’t load on someone’s phone.'],
+];
+function Working() {
+  const all = useLoad(() => call<Health>('admin_health')), [now] = useState(Date.now);
+  return <><Head sub="The last 7 days. No names here, only what broke and how often.">Is it working?</Head><Wait of={all}>{() => {
+    const { db_mb, files_mb, jobs, problems } = all.data!;
+    const job = (k: keyof typeof LATE, name: string) => { const j = jobs[k], late = !j || now - Date.parse(j.at) > LATE[k] * 86400_000; return <div className="count"><span>{name}{j?.failed && `. Not finished: ${j.failed}`}</span><b className={late || j.failed ? 'hot' : 'ok'}>{j ? `${date(j.at)} ${time(j.at)}` : 'Never'}</b></div>; };
+    const full = (name: string, mb: number, max: number) => <div className="count"><span>{name}</span><b className={mb > max * 0.8 ? 'hot' : 'ok'}>{mb} of {max} MB</b></div>;
+    return <>
+      {job('backup', 'Last backup')}{job('clean-up', 'Last hourly clean-up')}{full('Database', db_mb, 500)}{full('Photos and voice notes', files_mb, 1000)}{/* shortcut: the free plan's limits, change them when you upgrade */}
+      <h2>What broke</h2>
+      {problems.map((p) => <div className="count" key={p.place + p.what}><span><b>{p.place}</b> {p.what}<br /><span className="soft">{MEANS.find(([k]) => p.place.startsWith(k))?.[1]} Last {date(p.last_at).toLowerCase()} {time(p.last_at)}.</span></span><b>{count(p.times, 'time', 'times')}</b></div>)}
+      {!problems.length && <p className="soft">Nothing in the last 7 days.</p>}
+      <p className="soft small">“site” is this website, “app” is a student’s phone. If this page itself won’t open, look at kit/BACKUPS.md.</p>
+    </>;
+  }}</Wait></>;
+}
+
 // ---------- reports ----------
 const URGENT = ['Under 18', 'Something happened in person'];
 function Reports() {
@@ -104,7 +129,7 @@ function Selfies() {
 type Input = { students: (Student & { number: number })[]; blocked: [string, string][]; crushes: [string, string][]; quiz: Weights };
 const FEB10 = Date.parse('2027-02-10T23:59:59-04:00');
 function Match() {
-  const { stats: s } = use(Shell), { busy, run, msg } = useRun(), [out, setOut] = useState<{ pairs: Pair[]; got: [string, number][]; blocked: number; none: number[]; odd: [number, number, number][] }>(), [typed, setTyped] = useState(''), [close, setClose] = useState(s.closed_message ?? '');
+  const { stats: s } = use(Shell), { busy, run, msg } = useRun(), [out, setOut] = useState<{ pairs: Pair[]; got: [string, number][]; blocked: number; none: number[]; odd: [number, number, number][] }>(), [typed, setTyped] = useState(''), [close, setClose] = useState(s.closed_message ?? ''), [unsent, setUnsent] = useState(false);
   const [now] = useState(() => Date.now()), closed = s.closed, step = s.waiting ? 3 : out ? 2 : s.released ? 4 : closed ? 1 : 0;
   const practise = () => run(async () => {
     const [x, past] = await Promise.all([call<Input>('admin_match_input'), call<Record<string, string[]>>('admin_past_pairs')]), pairs = match(x.students, x.blocked, x.crushes, x.quiz, past), of = new Map(x.students.map((u) => [u.id, { n: u.number, k: 0 }])), bad = new Set(x.blocked.flatMap(([a, b]) => [a + b, b + a]));
@@ -115,9 +140,9 @@ function Match() {
   const T = [['Close the quiz', 'Feb 10, 11:59 PM'], ['Practice run', 'No one is told'], ['You check it', 'Odd pairs and no-matches'], ['Release', 'Feb 11, 9:00 AM']], say_ = ['The quiz is still open. Practising is safe: it changes nothing for students.', 'Safe to press. It changes nothing for students.', closed ? 'Read the pairs we flagged before you go on.' : 'This was only practice. Close the quiz before you keep a run.', 'This emails everyone with someone new at once, and can’t be undone.', 'Everyone can see their matches. Another run only adds new people, up to 20 each. Nobody meets the same person twice.'];
   const release = () => run(async () => {
     const n = await call<number>('admin_release', { reason: 'Match day' }); setTyped(''); setOut(undefined);
-    const p = await tellPhones().catch(() => null);
-    return p ? `Released ${count(n, 'match', 'matches')}. Phones: ${p.sent}. Emails: ${p.emailed} of ${p.emailsOf ?? 'an unknown number'}.` : `Released ${count(n, 'match', 'matches')}, but the alerts and emails didn’t send.`;
+    return `Released ${count(n, 'match', 'matches')}${await tellAll()}`;
   });
+  const tellAll = async () => { const p = await tellPhones().catch(() => null); setUnsent(!p || (!p.sent && !p.emailed)); return p ? `. Phones: ${p.sent}. Emails: ${p.emailed} of ${p.emailsOf ?? 'an unknown number'}.` : ', but we don’t know if the alerts and emails went out. Check your own email before you send them again.'; };
   return <>
     {s.verified < 20 && !s.waiting && !s.released ? <><Head>Match run</Head><Empty art="dig" bg="#1b2f4a" title="Nobody to match yet." text={`A practice run needs at least 20 verified people. There ${s.verified === 1 ? 'is 1' : `are ${s.verified}`} so far. Share the home page to get started.`}><button onClick={() => run(async () => { await navigator.clipboard.writeText(location.origin); return 'Copied.'; })}>Copy the link</button><Msg msg={msg} /></Empty></> : <>
       <Head sub="Practise the run as often as you like. Real matches only leave when you press release and type the date.">Nothing goes out by itself</Head>
@@ -134,6 +159,7 @@ function Match() {
           <div className="row end">
             {step === 0 && <><Sure className="" label="Close the quiz" sure="Yes, close it for everyone" disabled={busy} onYes={() => run(() => call('admin_doors', { open: false, reason: 'Closing before the match run' }))} /><button className="plain" disabled={busy} onClick={practise}>Run a practice</button></>}
             {(step === 1 || step === 4) && <button disabled={busy} onClick={practise}>{step === 4 ? 'Practise another run' : 'Run a practice'}</button>}
+            {unsent && <Sure className="plain" label="Send the alerts again" sure="Yes, tell everyone again" disabled={busy} onYes={() => run(async () => 'Tried again' + await tellAll())} />}
             {step === 2 && <><button disabled={busy || !closed || out!.blocked > 0 || !out!.pairs.length} onClick={() => run(async () => { await call('admin_save_matches', { pairs: out!.pairs.map(({ a, b, reasons }) => ({ a, b, reasons })), reason: 'Checked the practice run' }); return 'Saved. Still hidden from everyone.'; })}>Looks right</button><button className="plain" disabled={busy} onClick={practise}>Run it again</button></>}
             {step === 3 && <button disabled={busy || typed.trim().toLowerCase() !== 'feb 11'} onClick={release}>Release to everyone</button>}
             {(step === 2 || step === 3) && <button className="plain" disabled={busy} onClick={() => run(async () => { if (s.waiting) await call('admin_start_over', { reason: 'Starting the match run over' }); setOut(undefined); setTyped(''); return 'Back to the practice run.'; })}>Start over</button>}
@@ -322,5 +348,6 @@ function Logout({ leave }: Props) {
 export const PAGES: Record<string, { title: string; n?: keyof Pick<Stats, 'reports' | 'photos' | 'selfies' | 'events' | 'requests'>; View: (p: Props) => ReactNode }> = {
   today: { title: 'Today', View: Today }, reports: { title: 'Reports', n: 'reports', View: Reports }, photos: { title: 'Photo checks', n: 'photos', View: Photos }, selfies: { title: 'Selfie checks', n: 'selfies', View: Selfies }, match: { title: 'Match run', View: Match }, events: { title: 'Events', n: 'events', View: Events },
   users: { title: 'Users', View: Users }, interest: { title: 'Interest list', View: Interest }, quiz: { title: 'Quiz editor', View: Quiz }, emails: { title: 'Emails', View: Emails }, data: { title: 'Data requests', n: 'requests', View: Data }, log: { title: 'Audit log', View: Log },
+  health: { title: 'Is it working?', View: Working },
   me: { title: 'Your login', View: You }, logout: { title: 'Log out', View: Logout },
 };

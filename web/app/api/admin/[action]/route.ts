@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { allow, asStudent, leaveLink, mailer, no, note, secretClient, student } from '@/lib/server';
+import { allow, asStudent, leaveLink, mailer, no, note, secretClient, student, oops } from '@/lib/server';
 
 export const maxDuration = 300, preferredRegion = 'yul1';
 // The admin steps that end in an email or a file. Everything else the page asks the database directly.
@@ -70,6 +70,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ action:
     }));
   } catch (e) {
     if (e instanceof Refused) return no(e.message, e.status);
-    console.error('admin', what, e instanceof Error ? e.message : 'failed'); return no('Something broke on our side. Try again.', 500);
+    await oops('admin ' + what, e); return no('Something broke on our side. Try again.', 500);
   }
 }

@@ -1,4 +1,4 @@
-import { getAccess } from './login';
+import { getAccess, LoginError } from './login';
 
 // Our own website's small servers: alerts, GIFs, calendars and calls. Always with the student's own key.
 export const SITE = process.env.EXPO_PUBLIC_SITE_URL ?? '';
@@ -15,4 +15,4 @@ export async function api<T>(path: string, body?: object): Promise<T> {
 /** Rings the other phone now. If this fails, the hourly job sends it later. */
 export const ring = () => void api('ring', {}).catch(() => {});
 /** What to say when something fails: our own words, never the machine's */
-export const said = (e: unknown, other = 'That didn’t work. Try again.') => (e instanceof ApiError || (e as Error)?.constructor?.name === 'LoginError' ? (e as Error).message : other);
+export const said = (e: unknown, other = 'That didn’t work. Try again.') => (e instanceof ApiError || e instanceof LoginError ? e.message : other);

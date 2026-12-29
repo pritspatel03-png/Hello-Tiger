@@ -69,9 +69,9 @@ Use Supabase Cron. Each job writes one line when it finishes. If a job misses it
 
 ## Backups
 
-- Supabase Pro keeps daily backups. Take an extra one by hand on February 10 and right after the match run.
-- Practise restoring into the test project once in January. An untested backup is only a hope.
-- Files aren't in database backups. Photos can be uploaded again, so that's acceptable. Tell people.
+- Twice a day by itself (Windows Task Scheduler), kept for 3 days, and by hand on February 10 and right after the match run. BACKUPS.md says how, and what to do when something is lost or down.
+- Practise restoring into an empty project once in January. An untested backup is only a hope.
+- Supabase's own backups leave out the files. Ours has photos and voice notes.
 
 ## Watch these
 

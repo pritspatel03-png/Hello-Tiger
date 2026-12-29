@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { EmptyState } from '@/empty/EmptyState';
-import { warm } from '@/lib/cache';
-import { loadMessages } from '@/lib/chat';
+import { warmChat } from '@/lib/chat';
 import { loadTurns, readPlan, useChats, useMatches, usePerson, useShow, type Chat, type Match } from '@/lib/data';
 import { GAMES } from '@/lib/games';
 import { usePageChange } from '@/lib/PageChange';
@@ -27,7 +26,7 @@ export default function Chats() {
   return (
     <Page>
       <Title size={60}>Chat</Title>
-      {open.map(({ m, last }, i) => <Animated.View key={m.id} entering={deal(i)}><ChatRow m={m} last={last} now={now} gold={i === top} onIn={() => warm(['chat', m.id], async () => ({ pages: [await loadMessages(m.id)], pageParams: [undefined] }))} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: m.id } })} /></Animated.View>)}
+      {open.map(({ m, last }, i) => <Animated.View key={m.id} entering={deal(i)}><ChatRow m={m} last={last} now={now} gold={i === top} unsure={!chats.data} onIn={() => warmChat(m.id)} onPress={() => router.push({ pathname: '/chat/[id]', params: { id: m.id } })} /></Animated.View>)}
       {open.map(({ m }) => { const g = GAMES.find((x) => x.id === turns?.find((t) => t.match_id === m.id)?.game); return g && (
         <Pressable key={m.id} accessibilityRole="button" onPress={(e) => go({ pathname: '/play/[game]', params: { game: g.id, id: m.id, name: m.name } }, 'circle', { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 78, paddingHorizontal: 16, borderWidth: 2, borderColor: c.line, borderRadius: 24, backgroundColor: c.card }}>
           <Tile icon={g.icon} size={48} /><Text style={{ flex: 1, fontFamily: font.bold, fontSize: 16, lineHeight: 21, color: c.cream }}>Your turn: {g.name} with {m.name}</Text><Icon name="next" size={18} color={c.hot} />
@@ -38,14 +37,14 @@ export default function Chats() {
   );
 }
 
-function ChatRow({ m, last, now, gold, onPress, onIn }: { m: Match; last?: Chat; now: number; gold: boolean; onPress: () => void; onIn: () => void }) {
+function ChatRow({ m, last, unsure, now, gold, onPress, onIn }: { m: Match; last?: Chat; /** the list of last messages isn't here */ unsure: boolean; now: number; gold: boolean; onPress: () => void; onIn: () => void }) {
   const p = usePerson(m.other).data, ink = gold ? c.onGold : c.cream;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${m.name}${last?.unread ? ', new message' : ''}`} onPressIn={onIn} onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: gold ? 18 : 14, borderRadius: 28, backgroundColor: gold ? c.gold : c.card }}>
       <Face path={p && (p.read >= p.prompts.length ? p.photos[0]?.path : p.photos[0]?.blur_path)} clear={!!p && p.read >= p.prompts.length} name={m.name} size={gold ? 64 : 58} />
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ fontFamily: font.title, fontSize: gold ? 32 : 26, lineHeight: gold ? 40 : 34, textTransform: 'uppercase', color: ink }}>{m.name}</Text>{last && <Text style={{ fontFamily: font.bold, fontSize: 14, color: ink }}>{ago(last.at, now)}</Text>}</View>
-        <Text numberOfLines={2} style={{ fontFamily: last?.unread ? font.bold : font.semi, fontSize: gold ? 17 : 15, lineHeight: 22, color: ink }}>{last ? words(last) : 'It’s mutual. Say something first.'}</Text>
+        <Text numberOfLines={2} style={{ fontFamily: last?.unread ? font.bold : font.semi, fontSize: gold ? 17 : 15, lineHeight: 22, color: ink }}>{last ? words(last) : unsure ? 'Open to see your messages.' : 'It’s mutual. Say something first.'}</Text>
       </View>
       {last?.unread && <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.ember }} />}
     </Pressable>

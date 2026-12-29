@@ -1,12 +1,13 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister';
-import { focusManager, onlineManager, QueryClient } from '@tanstack/react-query';
+import { focusManager, onlineManager, QueryCache, QueryClient } from '@tanstack/react-query';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { Image } from 'expo-image';
 import * as Network from 'expo-network';
 import { useEffect, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
 import { login, onLogin } from './login';
+import { trouble } from './trouble';
 
 const SEC = 1000, MIN = 60 * SEC, HOUR = 60 * MIN, DAY = 24 * HOUR;
 /** How long each thing counts as fresh. Inside that time, opening a page asks the server nothing. The first word of a query key picks the line. */
@@ -19,7 +20,9 @@ export const FRESH = {
 /** Only these are written to the phone. Never matches, people, chats or calendars: anyone holding the phone could read them. */
 const ON_PHONE = ['config', 'events', 'song', 'gifs'];
 
-export const cache = new QueryClient({ defaultOptions: { queries: {
+export const cache = new QueryClient({
+  queryCache: new QueryCache({ onError: (e, q) => { if (onlineManager.isOnline()) trouble(`load ${q.queryKey[0]}`, e); } }), // after the last try
+  defaultOptions: { queries: {
   staleTime: MIN, gcTime: 30 * MIN,
   // a "no" from the server stays a no. Bad internet gets three more tries, spread out so phones don't all retry together
   retry: (n, e) => { const s = (e as { status?: number; code?: string }); return n < 3 && !(s.status && s.status >= 400 && s.status < 500) && !/^(42|P0|PGRST3)/.test(s.code ?? ''); },

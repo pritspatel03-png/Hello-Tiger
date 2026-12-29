@@ -1,4 +1,4 @@
-import { useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
+import { infiniteQueryOptions, useInfiniteQuery, type InfiniteData } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 import { ring } from './api';
@@ -58,10 +58,13 @@ export async function catchUp(matchId: string) {
 }
 
 export type Waiting = { key: string; kind: Message['kind']; body: string; failed: boolean; after: number };
+const chatQuery = (matchId: string) => infiniteQueryOptions({ queryKey: ['chat', matchId], queryFn: ({ pageParam }) => loadMessages(matchId, pageParam), initialPageParam: undefined as number | undefined,
+  getNextPageParam: (last) => (last.length === PAGE ? last[last.length - 1]!.id : undefined) });
+/** Loads a chat when a finger goes down. Not with warm(): a failed plain load of a paged list turned the whole app white */
+export const warmChat = (matchId: string) => { void cache.prefetchInfiniteQuery(chatQuery(matchId)); };
 /** Everything a chat page needs. `messages` runs oldest to newest. Show `waiting` under them, faded, and tap a failed one to send again. */
 export function useChat(matchId: string, me: string) {
-  const q = useInfiniteQuery({ queryKey: ['chat', matchId], queryFn: ({ pageParam }) => loadMessages(matchId, pageParam), initialPageParam: undefined as number | undefined,
-    getNextPageParam: (last) => (last.length === PAGE ? last[last.length - 1]!.id : undefined) });
+  const q = useInfiniteQuery(chatQuery(matchId));
   const [waiting, set] = useState<Waiting[]>([]);
   const send = useCallback(async (kind: Message['kind'], body: string, key = Date.now() + '-' + Math.random()) => {
     const after = cache.getQueryData<Pages>(['chat', matchId])?.pages[0]?.[0]?.id ?? 0;

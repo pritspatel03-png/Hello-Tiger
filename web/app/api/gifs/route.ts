@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { createHmac } from 'node:crypto';
-import { allow, need, no, student } from '@/lib/server';
+import { allow, need, no, student, oops } from '@/lib/server';
 
 const file = z.object({ gif: z.object({ url: z.string() }).optional(), webp: z.object({ url: z.string() }).optional() }).optional();
 // shortcut: this shape is from KLIPY's docs and has not met the real service yet. Try it once when you add the key
@@ -24,5 +24,5 @@ export async function GET(req: Request) {
       return url?.startsWith(HOST) && /^[A-Za-z0-9/_.-]{1,300}$/.test(url.slice(HOST.length)) ? [{ url, title: g!.title ?? 'GIF' }] : [];
     });
     return Response.json({ on: true, gifs });
-  } catch (e) { console.error('gifs', e instanceof Error ? e.message.slice(0, 80) : 'failed'); return no('GIFs are resting. Try again in a minute.', 502); }
+  } catch (e) { await oops('gifs', e); return no('GIFs are resting. Try again in a minute.', 502); }
 }

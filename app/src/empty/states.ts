@@ -57,11 +57,11 @@ const states = {
   /** Any page: no internet and nothing saved to show */
   offline: {scene: "tunnel", tall: 430, title: "Lost in the tunnels?", text: "No signal. What you already saved is safe with us.", buttons: [{label: "Try again", act: "retry"}]},
   /** Any page: the request failed for another reason */
-  error: {scene: "cables", tall: 410, title: "Well, that broke.", text: "It’s us, not you. We’ve been told about it. Try again in a minute.", buttons: [{label: "Try again", act: "retry"},{label: "Email a real person", act: "emailUs", kind: "quiet"}]},
+  error: {scene: "cables", tall: 410, title: "Well, that broke.", text: "It’s us, not you. Try again in a minute.", buttons: [{label: "Try again", act: "retry"},{label: "Email a real person", act: "emailUs", kind: "quiet"}]},
   /** A link to nowhere: the page does not exist */
   notFound: {scene: "map", tall: 420, title: "Wrong building.", text: "This page moved, or it was never here.", buttons: [{label: "Take me home", to: "/home", icon: "home"}]},
   /** Whole app: app_config.closed_message is set */
-  repairs: {scene: "cone", tall: 420, title: "Closed for repairs.", text: "We’re fixing something and we’ll be back soon. Your matches and chats are still here.", buttons: [{label: "Check again", act: "retry"}]},
+  repairs: {scene: "cone", tall: 420, title: "Closed for repairs.", text: "{reason}", buttons: [{label: "Check again", act: "retry"}]},
   /** Whole app: app version is below app_config.min_version */
   update: {scene: "sweater", tall: 420, title: "You outgrew this one.", text: "This version is too old to work safely. The new one takes about a minute.", buttons: [{label: "Get the update", act: "openStore", icon: "down"}]},
   /** Selfie and photo pages: camera permission denied */

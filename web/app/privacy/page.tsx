@@ -20,7 +20,7 @@ export default function Privacy() {
       <h2>Where</h2>
       <p>With Supabase in Canada. The home page and sign up use Cloudflare to stop bots. Passwords are checked against Have I Been Pwned with only the first five letters of a scrambled copy. GIFs come from KLIPY through our server, so it never sees you. Calls run on Daily and are never recorded. Emails are sent through Gmail, and the website runs on Vercel. Song titles and covers load from Spotify, which sees your internet address when they do. Your date check-in and the friend you pick stay on your phone.</p>
       <h2>How long</h2>
-      <p>Quiz answers and matches are deleted by April 12, 2027. You can delete your account at any time in the app or <a href="/delete-account">here</a>. Copies in backups last until the backups expire. If an account is banned, we keep a scrambled code of its email so it cannot come back.</p>
+      <p>Quiz answers and matches are deleted by April 12, 2027. You can delete your account at any time in the app or <a href="/delete-account">here</a>. Copies in backups are deleted within 30 days. If an account is banned, we keep a scrambled code of its email so it cannot come back.</p>
       <h2>Contact</h2>
       <p>[SUPPORT EMAIL]</p>
       <p>Hello Tiger is an independent student project. It is not affiliated with, endorsed by, or operated by Dalhousie University.</p>
