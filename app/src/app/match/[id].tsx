@@ -3,7 +3,8 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeIn, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { enter } from '@/lib/enter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyState } from '@/empty/EmptyState';
 import { useAnswer } from '@/lib/answer';
@@ -67,7 +68,7 @@ function Profile({ m }: { m: Match }) {
           <Pressable key={x.slot} accessibilityRole={on ? undefined : 'button'} accessibilityLabel={on ? undefined : `Read: ${x.question}`} disabled={on} onPress={() => void read(i)}
             style={{ minHeight: 82, borderRadius: 24, borderWidth: 2, borderColor: on ? c.gold : c.line, backgroundColor: on ? c.gold : c.card, paddingHorizontal: 18, paddingVertical: 14, justifyContent: 'center', gap: 3 }}>
             <Text style={{ fontFamily: font.semi, fontSize: 14, color: on ? c.onGold : c.cream }}>{x.question}</Text>
-            {on ? <Animated.Text entering={FadeIn.duration(400).reduceMotion(ReduceMotion.System)} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 25, color: c.onGold }}>{x.answer}</Animated.Text> : <Text style={{ fontFamily: font.heavy, fontSize: 18, color: c.cream }}>Tap to read</Text>}
+            {on ? <Animated.Text entering={enter(FadeIn.duration(400))} style={{ fontFamily: font.heavy, fontSize: 18, lineHeight: 25, color: c.onGold }}>{x.answer}</Animated.Text> : <Text style={{ fontFamily: font.heavy, fontSize: 18, color: c.cream }}>Tap to read</Text>}
             {on && x.voice_path && <Tap icon="play" color={c.onGold} label="Hear it" onPress={() => play(x.voice_path!)} />}
           </Pressable>
         );

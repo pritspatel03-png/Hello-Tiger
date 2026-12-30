@@ -2,7 +2,8 @@ import * as Haptics from 'expo-haptics';
 import { Tabs, useRouter } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { AppState, Text, View } from 'react-native';
-import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { enter } from '@/lib/enter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getCheckin } from '@/lib/checkin';
 import { warm } from '@/lib/cache';
@@ -32,7 +33,7 @@ export default function Layout() {
       <Tabs backBehavior="initialRoute" screenListeners={{ tabPress: () => { Haptics.selectionAsync().catch(() => {}); } }} screenOptions={{ headerShown: false, animation: 'shift', sceneStyle: { backgroundColor: c.night }, tabBarShowLabel: false, tabBarItemStyle: { height: 58 }, tabBarIconStyle: { width: 74, height: 56 }, tabBarStyle: { backgroundColor: c.bar, borderTopColor: c.line, borderTopWidth: 2, paddingTop: 8, paddingHorizontal: 8, height: 76 + Math.max(12, bottom) } }}>
         {TABS.map(([name, title, icon]) => <Tabs.Screen key={name} name={name} options={{ title, tabBarAccessibilityLabel: title, tabBarIcon: ({ focused }) => (
           <View style={{ width: 70, height: 56, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: focused ? c.gold : 'transparent' }}>
-            <Animated.View key={String(focused)} entering={focused ? ZoomIn.duration(300).reduceMotion(ReduceMotion.System) : undefined}><Icon name={icon} size={26} on={focused} color={focused ? c.onGold : c.sand} hole={c.gold} /></Animated.View>
+            <Animated.View key={String(focused)} entering={focused ? enter(ZoomIn.duration(300)) : undefined}><Icon name={icon} size={26} on={focused} color={focused ? c.onGold : c.sand} hole={c.gold} /></Animated.View>
             <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ fontFamily: font.bold, fontSize: 12, color: focused ? c.onGold : c.sand }}>{title}</Text>
           </View>) }} />)}
       </Tabs>

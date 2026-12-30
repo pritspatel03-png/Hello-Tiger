@@ -3,7 +3,8 @@ import * as Haptics from 'expo-haptics';
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
-import Animated, { FadeInDown, FadeInLeft, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeInDown, FadeInLeft } from 'react-native-reanimated';
+import { enter } from '@/lib/enter';
 import { EmptyState } from '@/empty/EmptyState';
 import { Scene } from '@/empty/Scene';
 import { STATES } from '@/empty/states';
@@ -94,7 +95,7 @@ function Chat({ m }: { m: Match }) {
   const bubble = useCallback((r: Row) => {
     const x = r.message ?? r.waiting!, mine = r.waiting ? true : r.message!.sender === uid, fresh = !!r.waiting || r.message === newest;
     return (
-      <Animated.View entering={fresh ? (mine ? FadeInDown.duration(300) : FadeInLeft.duration(300)).reduceMotion(ReduceMotion.System) : undefined} style={{ paddingVertical: 5, opacity: r.waiting && !r.waiting.failed ? 0.65 : 1 }}>
+      <Animated.View entering={fresh ? enter(mine ? FadeInDown.duration(300) : FadeInLeft.duration(300)) : undefined} style={{ paddingVertical: 5, opacity: r.waiting && !r.waiting.failed ? 0.65 : 1 }}>
         <Bubble m={x} mine={mine} name={name} onHeart={(mid, yes) => void heart(mid, yes)} />
         {r.waiting?.failed && <View style={{ alignSelf: 'flex-end' }}><Tap color={c.soft} label="Not sent. Try again" onPress={() => put(r.waiting!.kind, r.waiting!.body, r.waiting!.key)} /></View>}
       </Animated.View>

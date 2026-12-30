@@ -1,7 +1,9 @@
-import { useRouter, type Href } from 'expo-router';
+import { useIsFocused, useRouter, type Href } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
+import { enter } from '@/lib/enter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { c, font } from '@/lib/theme';
 import { Icon } from './Icon';
@@ -26,6 +28,9 @@ type Props = {
   children?: ReactNode;
 };
 
+/** The phone's clock and battery, on a tab. Tabs stay open behind each other, so only the one on screen may choose. */
+export function ClockColor({ style }: { style: 'light' | 'dark' }) { return useIsFocused() ? <StatusBar style={style} /> : null; }
+
 export function EmptyState({ state, name = 'your match', reason = 'breaking the rules', chatId = '', inTab = false, on = {}, onOpener, children }: Props) {
   const s = STATES[state], router = useRouter(), safe = useSafeAreaInsets(), { height } = useWindowDimensions();
   const fill = (t: string) => { const x = t.replaceAll('{name}', name).replaceAll('{reason}', reason); return x[0].toUpperCase() + x.slice(1); };
@@ -35,6 +40,7 @@ export function EmptyState({ state, name = 'your match', reason = 'breaking the 
   const back = s.back ?? (!inTab && (state === 'error' || state === 'offline') && router.canGoBack() ? '/home' : undefined);
   return (
     <ScrollView style={st.page} contentContainerStyle={st.grow} bounces={false}>
+      {inTab ? <ClockColor style="light" /> : <StatusBar style="light" />}
       <View>
         <Scene name={s.scene} tall={tall} style={st.scene} />
         {!!s.heading && <Text style={[st.heading, { top: safe.top + 10 }]}>{s.heading}</Text>}
@@ -45,7 +51,7 @@ export function EmptyState({ state, name = 'your match', reason = 'breaking the 
         )}
       </View>
       <View style={[st.words, { paddingBottom: inTab ? 16 : Math.max(26, safe.bottom + 8) }]}>
-        <Animated.View entering={FadeInDown.duration(420)} style={st.gap}>
+        <Animated.View entering={enter(FadeInDown.duration(420))} style={st.gap}>
           <Text accessibilityRole="header" style={st.title}>{fill(s.title)}</Text>
           <Text style={st.text}>{fill(s.text)}</Text>
           {!!s.small && <Text style={st.small}>{s.small}</Text>}

@@ -7,6 +7,7 @@ import { EmptyState } from '@/empty/EmptyState';
 import { warm } from '@/lib/cache';
 import { loadPerson, personKey, useMatches, usePerson, useShow, type Match } from '@/lib/data';
 import { NoPhoto, Superliked } from '@/lib/Deck';
+import { useMe } from '@/lib/me';
 import { usePageChange } from '@/lib/PageChange';
 import { PrivatePhoto } from '@/lib/Private';
 import { left } from '@/lib/time';
@@ -14,9 +15,10 @@ import { c, deal, font, Icon, P, Page, Skeleton, Title } from '@/lib/ui';
 
 /** Everyone, two in a row. Only the cards near the screen are drawn. The server sends at most 191. */
 export default function Matches() {
-  const { q, matches, released } = useMatches(), show = useShow(q, released ? 'noMatch' : 'notYet', q.data && !q.data.matches.length), safe = useSafeAreaInsets();
+  const { q, matches, none } = useMatches(), show = useShow(q, none, q.data && !q.data.matches.length), safe = useSafeAreaInsets(), paused = useMe().me?.status === 'paused';
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t); }, []);
+  if (paused) return <EmptyState state="paused" inTab />;
   if (show === 'loading') return <Page><Title size={56}>Your matches.</Title><Skeleton rows={2} height={220} /></Page>;
   if (show !== 'ready') return <EmptyState state={show} inTab on={{ retry: () => void q.refetch() }} />;
   const list = matches!.filter((x) => x.mutual || (x.my_answer !== false && +new Date(x.expires_at) > now)); // someone I passed on doesn't come back

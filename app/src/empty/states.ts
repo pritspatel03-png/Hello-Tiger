@@ -14,6 +14,10 @@ const states = {
   caughtUp: {scene: "hammock", tall: 412, title: "All caught up.", text: "You’ve answered everyone. If they say yes too, we’ll ring.", heading: "Matches", buttons: [{label: "See your chats", to: "/chat"}]},
   /** Matches tab, after release: you have no match this round */
   noMatch: {scene: "bench", tall: 312, title: "Not this round.", text: "We didn’t find someone we’d honestly introduce you to, so we’re not going to pretend. That’s about our numbers, not about you.", card: ["You’re first in line for March","Your answers are saved. We’ll tell you when the next round opens."], buttons: [{label: "See what’s on this week", to: "/events"},{label: "Remove my answers", to: "/privacy", kind: "quiet"}]},
+  /** Home, Matches and Chat: they paused their own profile */
+  paused: {scene: "hammock", tall: 412, title: "You’re on a break.", text: "Your profile is paused, so nobody sees you and your matches and chats are hidden. Nothing is deleted.", buttons: [{label: "Come back", to: "/privacy"}]},
+  /** Home and Matches, after release: I had a match, but they all ran out or ended. True for every reason, so it never hints at a block */
+  noneLeft: {scene: "melt", tall: 410, title: "That’s everyone.", text: "You have no open matches right now. We’ll tell you when the next round opens.", buttons: [{label: "See what’s on this week", to: "/events"}]},
   /** Opening a match that ended: the week passed without two yeses */
   expired: {scene: "melt", tall: 410, title: "Time ran out.", text: "The week went by without two yeses. We never say who didn’t answer.", buttons: [{label: "See your matches", to: "/matches"}]},
   /** Chat tab: no match said yes on both sides */

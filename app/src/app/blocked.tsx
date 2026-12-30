@@ -16,7 +16,7 @@ export default function Blocked() {
     const email = dal(id);
     if (!email) return setErr(NOT_DAL);
     const { error } = await supabase.rpc('block_email', { email });
-    if (error) return setErr('That didn’t work. Try again.');
+    if (error) return setErr('That didn’t work. It can’t be your own email.');
     setErr(''); setId(''); await q.refetch(); void cache.invalidateQueries({ queryKey: ['matches'] });
   };
   const undo = async (bid: string) => { const { error } = await supabase.rpc('unblock', { bid }); setErr(error ? 'That didn’t work. Try again.' : ''); await q.refetch(); };

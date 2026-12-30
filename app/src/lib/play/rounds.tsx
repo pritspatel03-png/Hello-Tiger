@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { FadeInRight, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeInRight } from 'react-native-reanimated';
+import { enter } from '../enter';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { EmptyState } from '@/empty/EmptyState';
 import type { Play } from '@/app/play/[game]';
@@ -33,7 +34,7 @@ function Frame({ id, name, game, title, count, play, hint, same, tight }: FrameP
     <Page back bar={title} right={<Text accessibilityLabel={`Round ${i + 1} of ${count}`} style={{ fontFamily: font.title, fontSize: 22, lineHeight: 30, color: c.cream }}>{i + 1} <Text style={{ color: c.sand }}>OF {count}</Text></Text>}
       foot={<><P bold center>{line}</P><Err>{g.err}</Err>{mine !== undefined ? <Button label={last ? 'How did we do?' : 'Next one'} onPress={() => { if (live && seen) tell('round', i + 1); if (last) setEnd(true); else setPicked(i + 1); }} /> : tight ? null : <Button kind="off" label="Next one" disabled onPress={() => {}} />}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', minHeight: 44 }}>{i > 0 ? <Tap label="Look back" color={c.sand} onPress={() => setPicked(i - 1)} /> : <View />}{mine === undefined && !last ? <Tap label="Skip" color={c.sand} onPress={() => setPicked(i + 1)} /> : null}</View></>}>
-      <Animated.View key={i} entering={picked === null ? undefined : FadeInRight.duration(280).reduceMotion(ReduceMotion.System)} style={{ gap: 14, flexGrow: 1 }}>{play(r)}</Animated.View>
+      <Animated.View key={i} entering={picked === null ? undefined : enter(FadeInRight.duration(280))} style={{ gap: 14, flexGrow: 1 }}>{play(r)}</Animated.View>
     </Page>
   );
 }

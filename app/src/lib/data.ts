@@ -18,11 +18,12 @@ export async function loadMatches() {
   const [rows, released] = await Promise.all([got(supabase.rpc('my_matches')) as Promise<Match[]>, got(supabase.rpc('released')) as Promise<boolean>]);
   // 100 at a time: the ids go in the address, and an address can't be longer than about 8,000 letters
   const ids = rows.map((x) => x.other), people = (await Promise.all([ids.slice(0, 100), ids.slice(100, 200)].filter((x) => x.length).map((x) => got(supabase.from('profiles').select('id, first_name, faculty, year').in('id', x).limit(100))))).flat();
-  return { released, matches: rows.flatMap((x) => { const p = people.find((q) => q.id === x.other); return p ? [{ ...x, name: p.first_name as string, faculty: p.faculty as string, year: p.year as string }] : []; }) };
+  const matches = rows.flatMap((x) => { const p = people.find((q) => q.id === x.other); return p ? [{ ...x, name: p.first_name as string, faculty: p.faculty as string, year: p.year as string }] : []; });
+  return { released, matches, had: released && !matches.length && ((await got(supabase.rpc('had_match'))) as boolean) };
 }
 export function useMatches() {
   const q = useQuery({ queryKey: ['matches'], queryFn: loadMatches });
-  return { q, matches: q.data?.matches ?? null, released: q.data?.released ?? false, error: q.error, load: async () => { await cache.refetchQueries({ queryKey: ['matches'] }); } };
+  return { q, matches: q.data?.matches ?? null, released: q.data?.released ?? false, none: (!q.data?.released ? 'notYet' : q.data.had ? 'noneLeft' : 'noMatch') as StateName, error: q.error, load: async () => { await cache.refetchQueries({ queryKey: ['matches'] }); } };
 }
 /** Three superlikes in any seven days, and 25 yeses (`likes`) a day. The database counts them. */
 export const useSuperlikes = () => useQuery({ queryKey: ['superlikes'], queryFn: async () => (await got(supabase.rpc('my_superlikes')) as { remaining: number; next_at: string | null; likes: number }[])[0] ?? { remaining: 0, next_at: null, likes: 0 } }).data;

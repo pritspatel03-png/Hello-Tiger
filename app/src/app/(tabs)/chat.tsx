@@ -7,6 +7,7 @@ import { EmptyState } from '@/empty/EmptyState';
 import { warmChat } from '@/lib/chat';
 import { loadTurns, readPlan, useChats, useMatches, usePerson, useShow, type Chat, type Match } from '@/lib/data';
 import { GAMES } from '@/lib/games';
+import { useMe } from '@/lib/me';
 import { usePageChange } from '@/lib/PageChange';
 import { Face } from '@/lib/Private';
 import { ago, left } from '@/lib/time';
@@ -18,7 +19,8 @@ export default function Chats() {
   const router = useRouter(), go = usePageChange(), { q, matches } = useMatches(), chats = useChats(), show = useShow(q, 'noChats', !matches?.length), [now, setNow] = useState(() => Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(t); }, []);
   const open = (matches ?? []).filter((m) => m.mutual).map((m) => ({ m, last: chats.data?.find((x) => x.match_id === m.id) })).sort((a, b) => (b.last?.at ?? '').localeCompare(a.last?.at ?? '')), waiting = (matches ?? []).filter((m) => !m.mutual && (m.my_answer || (m.my_answer === null && m.superliked)));
-  const turns = useQuery({ queryKey: ['turns'], queryFn: loadTurns, enabled: open.length > 0 }).data;
+  const turns = useQuery({ queryKey: ['turns'], queryFn: loadTurns, enabled: open.length > 0 }).data, paused = useMe().me?.status === 'paused';
+  if (paused) return <EmptyState state="paused" inTab />;
   if (show === 'loading') return <Page title="Chat"><Skeleton /></Page>;
   if (show !== 'ready') return <EmptyState state={show} inTab on={{ retry: () => void q.refetch() }} />;
   if (!open.length && !waiting.length) return <EmptyState state="noChats" inTab />;

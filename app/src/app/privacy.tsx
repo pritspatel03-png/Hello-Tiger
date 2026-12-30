@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Share, Text } from 'react-native';
+import { cache } from '@/lib/cache';
 import { useMe } from '@/lib/me';
 import { supabase } from '@/lib/supabase';
 import { Button, c, Card, Err, Field, font, Gold, Line, Lines, P, Page, Tap, Title } from '@/lib/ui';
@@ -16,7 +17,7 @@ export default function Privacy() {
   };
   const pause = async () => {
     const { error } = await supabase.rpc('pause_me', { paused: me!.status === 'active' });
-    if (error) setNote('That didn’t save.'); else await refresh();
+    if (error) setNote('That didn’t save.'); else { await refresh(); void cache.invalidateQueries({ queryKey: ['matches'] }); }
   };
   return (
     <Page back bar="Your data">

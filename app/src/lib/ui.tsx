@@ -2,7 +2,8 @@ import * as Haptics from 'expo-haptics';
 import { useCanGoBack, useRouter } from 'expo-router';
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type ViewStyle } from 'react-native';
-import Animated, { FadeInDown, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { enter } from './enter';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, LinearGradient, Rect, Stop, SvgXml } from 'react-native-svg';
 import { Icon } from '@/empty/Icon';
@@ -73,7 +74,7 @@ const Steps = ({ at }: { at: number }) => <View accessible accessibilityLabel={`
 /** Pushes what follows to the bottom of the page */
 export const Push = () => <View style={{ flexGrow: 1 }} />;
 export const Title = ({ children, size = 54, color = c.cream, center }: { children: ReactNode; size?: number; color?: string; center?: boolean }) => (
-  <Animated.Text accessibilityRole="header" entering={FadeInDown.duration(500).reduceMotion(ReduceMotion.System)} style={{ fontFamily: font.title, fontSize: size, lineHeight: size * 1.1, textTransform: 'uppercase', color, textAlign: center ? 'center' : 'left' }}>{children}</Animated.Text>
+  <Animated.Text accessibilityRole="header" entering={enter(FadeInDown.duration(500))} style={{ fontFamily: font.title, fontSize: size, lineHeight: size * 1.1, textTransform: 'uppercase', color, textAlign: center ? 'center' : 'left' }}>{children}</Animated.Text>
 );
 export const Gold = ({ children }: { children: ReactNode }) => <Text style={{ color: c.hot }}>{children}</Text>;
 export const P = ({ children, dim, small, bold, center, color }: { children: ReactNode; dim?: boolean; small?: boolean; bold?: boolean; center?: boolean; color?: string }) => <Text style={[s.text, dim && { color: c.sand }, small && { fontSize: 14, lineHeight: 20 }, bold && { fontFamily: font.bold }, center && { textAlign: 'center' }, color ? { color } : null]}>{children}</Text>;
@@ -239,7 +240,7 @@ export function Rings({ y, on = c.night, ink = '#c97f08', strong = [1, 0.75, 0.5
 /** Dark at the bottom, so white words on a photo can always be read */
 export const Shade = () => <Svg pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }} width="100%" height="70%"><Defs><LinearGradient id="s" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#14110a" stopOpacity="0" /><Stop offset="1" stopColor="#14110a" stopOpacity="0.92" /></LinearGradient></Defs><Rect width="100%" height="100%" fill="url(#s)" /></Svg>;
 /** Things that arrive one after another */
-export const deal = (i: number) => FadeInDown.delay(i * 70).duration(450).reduceMotion(ReduceMotion.System);
+export const deal = (i: number) => enter(FadeInDown.delay(i * 70).duration(450));
 /** Our tiger, alone in the middle while the app wakes up */
 export const Mark = () => <View accessible accessibilityLabel="Hello Tiger" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><SvgXml xml={MARK} width={120} height={120} /></View>;
 export const Section = ({ children, right }: { children: string; right?: ReactNode }) => <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 30 }}><Text accessibilityRole="header" style={{ fontFamily: font.bold, fontSize: 17, color: c.cream }}>{children}</Text>{right}</View>;

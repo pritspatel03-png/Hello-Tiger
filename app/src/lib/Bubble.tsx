@@ -2,7 +2,8 @@ import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Image } from 'expo-image';
 import { memo, useRef } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import Animated, { ReduceMotion, ZoomIn } from 'react-native-reanimated';
+import Animated, { ZoomIn } from 'react-native-reanimated';
+import { enter } from './enter';
 import { SvgXml } from 'react-native-svg';
 import { SITE } from './api';
 import { REACTIONS } from './art';
@@ -73,7 +74,7 @@ export const Bubble = memo(function Bubble(p: Props) {
       onPress={() => { const now = Date.now(); if (now - last.current < 320) { last.current = 0; heart(); } else last.current = now; }}
       style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', marginBottom: m.hearted && m.kind !== 'plan' ? 14 : 0 }}>
       <Body {...p} />
-      {m.hearted && m.kind !== 'plan' && <Animated.View accessible accessibilityLabel="Hearted" entering={ZoomIn.duration(260).reduceMotion(ReduceMotion.System)} style={{ position: 'absolute', bottom: -14, ...(mine ? { left: -10 } : { right: -10 }), width: 34, height: 34, borderRadius: 12, borderWidth: 3, borderColor: c.night, backgroundColor: c.ember, alignItems: 'center', justifyContent: 'center' }}><Icon name="heart" size={15} color="#fff3d6" on /></Animated.View>}
+      {m.hearted && m.kind !== 'plan' && <Animated.View accessible accessibilityLabel="Hearted" entering={enter(ZoomIn.duration(260))} style={{ position: 'absolute', bottom: -14, ...(mine ? { left: -10 } : { right: -10 }), width: 34, height: 34, borderRadius: 12, borderWidth: 3, borderColor: c.night, backgroundColor: c.ember, alignItems: 'center', justifyContent: 'center' }}><Icon name="heart" size={15} color="#fff3d6" on /></Animated.View>}
     </Pressable>
   );
 });

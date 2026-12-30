@@ -1,10 +1,9 @@
 import { useRouter, type Href } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EmptyState } from '@/empty/EmptyState';
+import { ClockColor, EmptyState } from '@/empty/EmptyState';
 import { atMatchTime } from '@/lib/cache';
 import { Deck } from '@/lib/Deck';
 import { useAlerts, useCounts, useMatches, useShow } from '@/lib/data';
@@ -24,7 +23,7 @@ function Digit({ n, i }: { n: number; i: number }) {
 
 export default function Home() {
   const router = useRouter(), go = usePageChange(), safe = useSafeAreaInsets(), { me, uid } = useMe();
-  const { q, matches, released, load } = useMatches(), show = useShow(q, 'error', false), counts = useCounts(uid).data, fresh = useAlerts().data?.some((a) => !a.seen_at);
+  const { q, matches, released, none, load } = useMatches(), show = useShow(q, 'error', false), counts = useCounts(uid).data, fresh = useAlerts().data?.some((a) => !a.seen_at);
   const [now, setNow] = useState(() => Date.now());
   const left = Math.max(0, Math.ceil((+MATCH_DAY - now) / 1000)), days = Math.ceil(left / 86400), waiting = !released && left < 3600;
 
@@ -39,7 +38,8 @@ export default function Home() {
   }, [waiting, !left]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const bell = (ink: string, solid?: boolean) => <View><Square icon="bell" label={fresh ? 'Alerts, something new' : 'Alerts'} ink={ink} solid={solid} onPress={() => router.push('/alerts')} />{fresh && <View style={{ position: 'absolute', right: -3, top: -3, width: 14, height: 14, borderRadius: 7, backgroundColor: c.ember }} />}</View>;
-  if (released && matches && !matches.length) return <EmptyState state="noMatch" inTab />;
+  if (me?.status === 'paused') return <EmptyState state="paused" inTab />;
+  if (released && matches && !matches.length) return <EmptyState state={none} inTab />;
   const open = released ? (matches ?? []).filter((x) => !x.mutual && x.my_answer === null && +new Date(x.expires_at) > now) : [];
   if (open.length) return <Deck people={open} bell={bell(c.cream)} />;
   if (waiting) return (
@@ -63,7 +63,7 @@ export default function Home() {
       <View style={hero}><View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 40 }}><P bold color={c.onGold}>Hi {me?.first_name}</P>{bell(c.onGold)}</View><Title size={64} color={c.onGold}>Your matches are here.</Title><View style={{ height: 24 }} /><Button kind="dark" label="See them" onPress={() => go('/matches', 'stripes')} /></View>
     ) : (
       <View style={hero}>
-        <StatusBar style="dark" />
+        <ClockColor style="dark" />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ fontFamily: font.bold, fontSize: 17, color: c.onGold }}>Matches drop in</Text>{bell(c.onGold)}</View>
         <View accessible accessibilityLabel={`${days} ${days === 1 ? 'day' : 'days'}`} style={{ flexDirection: 'row', marginLeft: -4 }}>{String(days).split('').map((d, i) => <Digit key={i} n={Number(d)} i={i} />)}</View>
         <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}><Text style={{ fontFamily: font.title, fontSize: 38, lineHeight: 46, textTransform: 'uppercase', color: c.onGold }}>{days === 1 ? 'Day' : 'Days'}</Text><Text style={{ fontFamily: font.bold, fontSize: 16, lineHeight: 30, color: c.onGold }}>Thu, Feb 11, 9:00 AM</Text></View>

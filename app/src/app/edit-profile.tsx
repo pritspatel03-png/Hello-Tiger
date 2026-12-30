@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { LinearTransition, ReduceMotion } from 'react-native-reanimated';
+import Animated, { LinearTransition } from 'react-native-reanimated';
+import { enter } from '@/lib/enter';
 import { EmptyState } from '@/empty/EmptyState';
 import { cache } from '@/lib/cache';
 import { useShow, type Prompt } from '@/lib/data';
@@ -32,7 +33,7 @@ export default function EditProfile() {
       <View style={{ flexDirection: 'row', gap: 12 }}><View style={{ flex: 1.55 }}><Pick label="Faculty" value={faculty} options={FACULTIES} onPick={setFaculty} /></View><Pick label="Year" value={year} options={YEARS} onPick={setYear} /></View>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}><Text style={{ fontFamily: font.bold, fontSize: 15, color: c.cream }}>Prompts</Text><Tap label="Edit" onPress={() => router.push('/setup/prompts')} /></View>
       <View style={{ gap: 8, marginTop: -8 }}>{prompts.map((x, i) => (
-        <Animated.View key={x.question} layout={LinearTransition.duration(260).reduceMotion(ReduceMotion.System)} style={{ minHeight: 60, borderRadius: 20, backgroundColor: c.card, paddingLeft: 16, paddingRight: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Animated.View key={x.question} layout={enter(LinearTransition.duration(260))} style={{ minHeight: 60, borderRadius: 20, backgroundColor: c.card, paddingLeft: 16, paddingRight: 8, paddingVertical: 8, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={{ flex: 1 }}><Text style={{ fontFamily: font.semi, fontSize: 14, color: c.sand }}>{x.question}</Text><Text numberOfLines={1} style={{ fontFamily: font.heavy, fontSize: 16, color: c.cream }}>{x.answer}</Text></View>
           {i > 0 && <View style={{ transform: [{ rotate: '180deg' }] }}><Square size={44} icon="down" label={`Move “${x.question}” up`} ink={c.cream} onPress={() => up(i)} /></View>}
         </Animated.View>))}</View>

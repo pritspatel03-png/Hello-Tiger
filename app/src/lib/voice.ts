@@ -7,7 +7,7 @@ export function useVoice(max: number, say: (t: string) => void) {
   const start = async () => {
     say('');
     try {
-      if (!(await AudioModule.requestRecordingPermissionsAsync()).granted) return say('Allow the microphone to record.');
+      if (!(await AudioModule.requestRecordingPermissionsAsync()).granted) return say('Allow the microphone for Hello Tiger in your phone settings.');
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record({ forDuration: max });

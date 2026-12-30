@@ -2,7 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
-import Animated, { FadeInRight, ReduceMotion } from 'react-native-reanimated';
+import Animated, { FadeInRight } from 'react-native-reanimated';
+import { enter } from '@/lib/enter';
 import { EmptyState } from '@/empty/EmptyState';
 import { cache } from '@/lib/cache';
 import { got, useShow } from '@/lib/data';
@@ -38,7 +39,7 @@ export default function Quiz() {
       </View>
       <View style={{ height: 6, borderRadius: 3, backgroundColor: c.raised, overflow: 'hidden' }}><View style={{ height: 6, borderRadius: 3, width: `${((i + 1) / 20) * 100}%`, backgroundColor: c.gold }} /></View>
       {show === 'loading' ? <Skeleton rows={5} /> : (
-        <Animated.View key={i} entering={at === null ? undefined : FadeInRight.duration(280).reduceMotion(ReduceMotion.System)} style={{ gap: 12, marginTop: 18 }}>
+        <Animated.View key={i} entering={at === null ? undefined : enter(FadeInRight.duration(280))} style={{ gap: 12, marginTop: 18 }}>
           <View style={{ minHeight: 150, justifyContent: 'flex-end', marginBottom: 14 }}><Title size={50}>{question}</Title></View>
           {options.map((t, v) => <Option key={t} big={72} label={t} on={picked[n] === v} onPress={() => void pick(v)} />)}
         </Animated.View>

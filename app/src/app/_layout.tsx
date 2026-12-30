@@ -57,13 +57,14 @@ function Screens() {
       <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: c.night } }}>
         <Stack.Protected guard={!inApp}><Stack.Screen name="welcome" /><Stack.Screen name="signup" /><Stack.Screen name="login" /></Stack.Protected>
         <Stack.Screen name="forgot" />
-        <Stack.Protected guard={inApp && onboarded}>
+        {/* redirectTo: without it, logging out left a blank page */}
+        <Stack.Protected guard={inApp && onboarded} redirectTo="welcome">
           <Stack.Screen name="(tabs)" />
           {SHEETS.map((name) => <Stack.Screen key={name} name={name} options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />)}
           {FADES.map((name) => <Stack.Screen key={name} name={name} options={{ animation: 'fade', animationDuration: 80 }} />)}
           {PAGES.map((name) => <Stack.Screen key={name} name={name} />)}
         </Stack.Protected>
-        <Stack.Protected guard={inApp}>
+        <Stack.Protected guard={inApp} redirectTo="welcome">
           {['log-out', 'delete'].map((name) => <Stack.Screen key={name} name={name} options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />)}
           {['age', 'prefs', 'photos', 'selfie', 'prompts', 'quiz', 'free'].map((n) => <Stack.Screen key={n} name={`setup/${n}`} />)}
         </Stack.Protected>

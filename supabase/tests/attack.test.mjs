@@ -326,6 +326,7 @@ await as(X, 'select respond($1, false)', [await midOf(S[2])]);
 check('a pass stays silent', (await deck(S[2]))[0].my_answer === null && !(await deck(S[2]))[0].superliked && !(await deck(X)).some((m) => m.other === S[3] && m.my_answer !== null));
 await db.exec(`update matches set expires_at = now() - interval '1 minute' where b = '${S[3]}'`);
 check('a match that ran out cannot be superliked', !!(await superlike(X, (await db.query(`select id from matches where b = '${S[3]}'`)).rows[0].id)).denied && (await left(X)) === 3);
+check('had_match says only yes or no, and only about me', (await as(S[3], 'select had_match() r'))[0].r === true && (await as(CAL, 'select had_match() r'))[0].r === false && !!(await as(null, 'select had_match()')).denied);
 await superlike(X, await midOf(S[4]));
 check('a superlike tells that one person', (await deck(S[4]))[0].superliked === true && (await deck(S[4]))[0].my_answer === null && !(await deck(S[5]))[0].superliked && (await left(X)) === 2);
 check('two yeses with a superlike are mutual', (await as(S[4], 'select respond($1, true) r', [(await deck(S[4]))[0].id]))[0].r === true);
